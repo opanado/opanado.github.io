@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Firewall · le jeu · Wassim Mzoughi</title>
+<meta name="description" content="Mini-jeu : protégez le réseau, collectez des paquets et débloquez des flags sur Wassim Mzoughi.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%230E0F11%27/%3E%3Ctext x=%274%27 y=%2722%27 font-family=%27monospace%27 font-size=%2716%27 font-weight=%27700%27 fill=%27%23C6F36B%27%3E~w%3C/text%3E%3C/svg%3E">
+<meta name="theme-color" content="#0E0F11">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<meta name="motion" content="lite">
+<link rel="stylesheet" href="motion.css">
+<script src="motion.js"></script>
+<style>
+.game-wrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:1.5rem;align-items:start}
+@media (max-width:900px){.game-wrap{grid-template-columns:1fr}}
+.stage{position:relative;border:1px solid var(--line2);border-radius:12px;overflow:hidden;background:#0A0B0D;touch-action:none;user-select:none}
+.stage canvas{display:block;width:100%;height:auto;aspect-ratio:4/5;max-height:72vh;cursor:none}
+.hud{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;gap:1rem;padding:.75rem 1rem;font-family:var(--mono);font-size:.85rem;pointer-events:none}
+.hud b{color:var(--accent)}
+.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.25rem;padding:2rem;text-align:center;background:rgba(10,11,13,.88)}
+.overlay[hidden]{display:none}
+.overlay h2{margin:0;font-family:Inter,sans-serif;font-size:clamp(1.8rem,4vw,2.6rem);color:var(--text);font-weight:700;letter-spacing:-.02em}
+.overlay p{margin:0;color:var(--muted);max-width:40ch;line-height:1.6}
+.legend{display:flex;flex-wrap:wrap;justify-content:center;gap:1rem;font-family:var(--mono);font-size:.8rem;color:#C9CCD2}
+.legend span{display:inline-flex;align-items:center;gap:.45rem}
+.dot{width:14px;height:14px;border-radius:3px;display:inline-block}
+.overlay button,.panel button{min-height:48px;padding:0 1.5rem;border-radius:8px;border:0;background:var(--accent);color:var(--bg);font:600 1rem Inter,sans-serif;cursor:pointer}
+.toast{position:absolute;left:50%;top:2.75rem;transform:translate(-50%,-12px);opacity:0;transition:.3s;width:min(92%,420px);padding:.9rem 1.1rem;border-radius:10px;background:#14170F;border:1px solid var(--accent);font-size:.9rem;pointer-events:none}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast b{display:block;font-family:var(--mono);font-size:.8rem;color:var(--accent);margin-bottom:.2rem}
+.panel{display:flex;flex-direction:column;gap:1rem}
+.progress{height:8px;border-radius:99px;background:var(--chip);overflow:hidden}
+.progress i{display:block;height:100%;background:var(--accent);width:0;transition:width .4s}
+.flags{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.6rem}
+.flag{padding:.85rem 1rem;border-radius:10px;border:1px solid var(--line);background:var(--card)}
+.flag .top{display:flex;justify-content:space-between;gap:.75rem;font-family:var(--mono);font-size:.78rem;color:var(--dim)}
+.flag h3{margin:.3rem 0 .2rem;font-size:1rem}
+.flag p{margin:0;color:var(--muted);font-size:.9rem;line-height:1.5}
+.flag.locked h3,.flag.locked p{color:#5E636C}
+.flag.on{border-color:#3A4A1E}
+.flag.on .top span:last-child{color:var(--accent)}
+.flag.new{animation:pop .6s}
+@keyframes pop{0%{transform:scale(.96);border-color:var(--accent)}100%{transform:none}}
+.small{font-family:var(--mono);font-size:.8rem;color:var(--dim)}
+.linkbtn{background:none;border:0;color:var(--muted);font:inherit;font-family:var(--mono);font-size:.8rem;text-decoration:underline;cursor:pointer;padding:.5rem 0;min-height:auto}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+<a href="index.html#top">~/wassim<span class="acc">_</span></a>
+<div class="right">
+<nav aria-label="Menu">
+<a href="breach.html">breach</a>
+<a href="game.html" aria-current="page">firewall</a>
+<a href="alternance.html" data-i18n="nav.alternance"></a>
+<a href="sae501.html">sae 501</a>
+<a href="index.html#projects" data-i18n="nav.projects"></a>
+<a href="index.html#contact" class="hl">contact</a>
+</nav>
+<div class="lang" role="group" aria-label="Langue / Language">
+<button type="button" data-lang="fr" aria-pressed="true">FR</button>
+<button type="button" data-lang="en" aria-pressed="false">EN</button>
+</div>
+</div>
+</header>
+
+<main>
+<div class="hero" style="padding:3rem 0 2rem;gap:1rem">
+<span class="prompt">$ ./firewall --play</span>
+<h1 data-i18n="h1" style="font-size:clamp(2.2rem,5vw,3.75rem)"></h1>
+<p class="lead" data-i18n="intro"></p>
+</div>
+
+<div class="game-wrap">
+<div class="stage" id="stage">
+<canvas id="cv" width="480" height="600" aria-label="Firewall game area"></canvas>
+<div class="hud" aria-live="off">
+<span><span data-i18n="hud.score"></span> <b id="score">0</b></span>
+<span><span data-i18n="hud.lives"></span> <b id="lives">3</b></span>
+<span><span data-i18n="hud.best"></span> <b id="best">0</b></span>
+</div>
+<div class="overlay" id="overlay">
+<h2 id="ovTitle"></h2>
+<p id="ovText"></p>
+<div class="legend">
+<span><i class="dot" style="background:#C6F36B"></i><span data-i18n="legend.data"></span></span>
+<span><i class="dot" style="background:#FFB86B"></i><span data-i18n="legend.key"></span></span>
+<span><i class="dot" style="background:#FF5C7A"></i><span data-i18n="legend.malware"></span></span>
+</div>
+<button type="button" id="startBtn"></button>
+<span class="small" data-i18n="controls"></span>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"><b id="toastTitle"></b><span id="toastText"></span></div>
+</div>
+
+<aside class="panel" aria-labelledby="flagsTitle">
+<h2 id="flagsTitle" style="margin:0">// <span data-i18n="flagsTitle"></span></h2>
+<div class="small"><span data-i18n="collected"></span> <b id="total" style="color:var(--text)">0</b> · <span id="count">0</span>/<span id="max">0</span> flags</div>
+<div class="progress" aria-hidden="true"><i id="bar"></i></div>
+<ul class="flags" id="flags"></ul>
+<button type="button" class="linkbtn" id="resetBtn" data-i18n="reset"></button>
+</aside>
+</div>
+</main>
+
+<p class="copy" style="margin-top:4rem">© <span id="year"></span> Wassim Mzoughi</p>
+</div>
+
+<script src="i18n.js"></script>
+<script>
+// Rewards unlock with the TOTAL number of packets collected across all games.
+const FLAGS = [3, 10, 20, 35, 55, 80, 110, 145, 190];
+
+const I18N = {
+fr: {
+title: 'Firewall · le jeu · Wassim Mzoughi',
+nav: { game: 'jeu', alternance: 'alternance', projects: 'projets' },
+h1: 'Firewall : protégez le réseau, découvrez Wassim.',
+intro: 'Déplacez le pare-feu pour récupérer les paquets de données et laissez passer les malwares… sans les toucher. Chaque palier de données collectées débloque un flag avec une info sur moi.',
+hud: { score: 'score', lives: 'vies', best: 'record' },
+legend: { data: 'paquet de données +1', key: 'clé chiffrée +5', malware: 'malware : à éviter' },
+controls: 'souris · doigt · flèches ← → · P = pause',
+start: 'Lancer la partie', again: 'Rejouer', resume: 'Reprendre',
+ovStart: 'Prêt à défendre le réseau ?', ovStartText: 'Attrapez les paquets verts et les clés orange. Touchez un malware rouge et vous perdez une vie. Ça accélère avec le temps.',
+ovOver: 'Connexion perdue', ovOverText: (s, b) => `Score : ${s} · record : ${b}. Les paquets récupérés comptent pour vos flags, même en cas de défaite.`,
+ovPause: 'Pause', ovPauseText: 'Le réseau vous attend.',
+flagsTitle: 'flags débloqués', collected: 'données collectées :', locked: 'verrouillé', at: n => `à ${n} paquets`,
+toast: 'flag débloqué',
+reset: 'réinitialiser ma progression',
+allDone: 'Tous les flags sont débloqués. Merci d’avoir joué ! Écrivez-moi : wassimmzoughi42@gmail.com',
+flags: [
+['Qui suis-je ?', 'Wassim Mzoughi, étudiant en BUT Réseaux & Télécommunications à l’IUT Nord Franche-Comté (Montbéliard).'],
+['Champion de CTF', '1er au CTF universitaire du BUT R&T de Montbéliard, le 18 février 2025 : reverse, pentest, crypto, stégano.'],
+['En alternance', 'Apprenti technicien informatique au service informatique d’une grande structure depuis 2025.'],
+['250 schémas', 'J’ai documenté plus de 600 lignes téléphoniques en plus de 250 schémas pour une migration téléphonique.'],
+['Automatisation', 'Un script PowerShell interroge l’Active Directory pour rappeler aux utilisateurs l’expiration de leur mot de passe.'],
+['Boîte à outils', 'Nmap, Nessus, Metasploit, Wireshark, Hydra, Hashcat, Ettercap, Nikto : mes outils de pentest.'],
+['Certifié', 'Formation Cisco CCNAv7, MOOC SecNumacadémie de l’ANSSI, certificat Pix et formation aux premiers secours.'],
+['Polyglotte', 'Je parle arabe, anglais, français, et j’apprends l’allemand.'],
+['Flag final', 'Mon objectif : progresser en réseau, administration système et cybersécurité. Écrivez-moi : wassimmzoughi42@gmail.com']
+]
+},
+en: {
+title: 'Firewall · the game · Wassim Mzoughi',
+nav: { game: 'game', alternance: 'apprenticeship', projects: 'projects' },
+h1: 'Firewall: protect the network, discover Wassim.',
+intro: 'Move the firewall to catch data packets and let the malware fall past… without touching it. Every milestone of data collected unlocks a flag with a fact about me.',
+hud: { score: 'score', lives: 'lives', best: 'best' },
+legend: { data: 'data packet +1', key: 'encrypted key +5', malware: 'malware: avoid it' },
+controls: 'mouse · finger · ← → arrows · P = pause',
+start: 'Start game', again: 'Play again', resume: 'Resume',
+ovStart: 'Ready to defend the network?', ovStartText: 'Catch the green packets and orange keys. Touch a red malware and you lose a life. It speeds up over time.',
+ovOver: 'Connection lost', ovOverText: (s, b) => `Score: ${s} · best: ${b}. Every packet you caught still counts toward your flags.`,
+ovPause: 'Paused', ovPauseText: 'The network is waiting.',
+flagsTitle: 'unlocked flags', collected: 'data collected:', locked: 'locked', at: n => `at ${n} packets`,
+toast: 'flag unlocked',
+reset: 'reset my progress',
+allDone: 'All flags unlocked. Thanks for playing! Write to me: wassimmzoughi42@gmail.com',
+flags: [
+['Who am I?', 'Wassim Mzoughi, BUT Networks & Telecommunications student at IUT Nord Franche-Comté (Montbéliard).'],
+['CTF champion', '1st place at the BUT R&T Montbéliard university CTF on 18 Feb 2025: reverse, pentest, crypto, stego.'],
+['Apprentice', 'Apprentice IT technician in the IT department of a large organisation since 2025.'],
+['250 diagrams', 'I documented 600+ phone lines in 250+ call-flow diagrams for a phone system migration.'],
+['Automation', 'A PowerShell script queries Active Directory to remind users before their password expires.'],
+['Toolbox', 'Nmap, Nessus, Metasploit, Wireshark, Hydra, Hashcat, Ettercap, Nikto: my pentest kit.'],
+['Certified', 'Cisco CCNAv7 training, ANSSI SecNumacadémie MOOC, Pix certificate and first aid training.'],
+['Polyglot', 'I speak Arabic, English and French, and I’m learning German.'],
+['Final flag', 'My goal: keep growing in networking, system administration and cybersecurity. Write to me: wassimmzoughi42@gmail.com']
+]
+}
+};
+
+// ---------- saved progress ----------
+const store = {
+get(k, d) { try { const v = localStorage.getItem('fw.' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+set(k, v) { try { localStorage.setItem('fw.' + k, JSON.stringify(v)); } catch (e) {} }
+};
+let total = store.get('total', 0), best = store.get('best', 0);
+let T = I18N.fr, justUnlocked = -1;
+
+const $ = id => document.getElementById(id);
+const unlockedCount = () => FLAGS.filter(n => total >= n).length;
+
+function renderFlags() {
+$('total').textContent = total; $('best').textContent = best;
+$('count').textContent = unlockedCount(); $('max').textContent = FLAGS.length;
+$('bar').style.width = Math.min(100, total / FLAGS[FLAGS.length - 1] * 100) + '%';
+$('flags').innerHTML = FLAGS.map((n, i) => {
+const on = total >= n, [h, p] = T.flags[i];
+return `<li class="flag ${on ? 'on' : 'locked'} ${i === justUnlocked ? 'new' : ''}">
+<div class="top"><span>FLAG{${String(i + 1).padStart(2, '0')}}</span><span>${on ? '✓' : esc(T.at(n))}</span></div>
+<h3>${on ? esc(h) : esc(T.locked)}</h3><p>${on ? esc(p) : '•••••••• ••••• ••••••'}</p></li>`;
+}).join('') + (unlockedCount() === FLAGS.length ? `<li class="flag on"><p>${esc(T.allDone)}</p></li>` : '');
+}
+
+// ---------- game ----------
+const cv = $('cv'), ctx = cv.getContext('2d'), W = cv.width, H = cv.height;
+const P = { w: 92, h: 14, x: W / 2, y: H - 46 };
+let state = 'idle', items = [], particles = [], score = 0, lives = 3, t = 0, spawnT = 0, last = 0, keys = {}, shake = 0, toastTimer;
+
+function overlay(title, text, btn) {
+$('ovTitle').textContent = title; $('ovText').textContent = text; $('startBtn').textContent = btn;
+$('overlay').hidden = false;
+}
+function showOverlayForState() {
+if (state === 'idle') overlay(T.ovStart, T.ovStartText, T.start);
+else if (state === 'over') overlay(T.ovOver, T.ovOverText(score, best), T.again);
+else if (state === 'paused') overlay(T.ovPause, T.ovPauseText, T.resume);
+}
+
+function start() {
+items = []; particles = []; score = 0; lives = 3; t = 0; spawnT = 0;
+state = 'play'; $('overlay').hidden = true; updateHud();
+last = performance.now(); requestAnimationFrame(loop);
+}
+function pause() { if (state === 'play') { state = 'paused'; showOverlayForState(); } }
+function resume() { if (state === 'paused') { state = 'play'; $('overlay').hidden = true; last = performance.now(); requestAnimationFrame(loop); } }
+function updateHud() { $('score').textContent = score; $('lives').textContent = lives; $('best').textContent = best; }
+
+function spawn() {
+const speedUp = Math.min(t / 60, 1.6);           // ramps up over ~90 s
+const r = Math.random();
+const type = r < 0.07 ? 'key' : r < 0.07 + 0.28 + speedUp * 0.12 ? 'mal' : 'data';
+items.push({ type, x: 20 + Math.random() * (W - 40), y: -20, s: 14 + (type === 'key' ? 2 : 0),
+vy: 120 + Math.random() * 60 + speedUp * 140, rot: Math.random() * 6, vr: (Math.random() - .5) * 3 });
+}
+
+function burst(x, y, color, n) {
+for (let i = 0; i < n; i++) particles.push({ x, y, vx: (Math.random() - .5) * 260, vy: (Math.random() - .8) * 220, life: .6, color });
+}
+
+function collect(points, x, y, color) {
+score += points; total += points;
+if (score > best) best = score;
+const before = FLAGS.filter(n => total - points >= n).length, after = unlockedCount();
+store.set('total', total); store.set('best', best);
+burst(x, y, color, 10); updateHud();
+if (after > before) {
+justUnlocked = after - 1; renderFlags();
+$('toastTitle').textContent = `${T.toast} · FLAG{${String(after).padStart(2, '0')}}`;
+$('toastText').textContent = T.flags[after - 1][0];
+$('toast').classList.add('show'); clearTimeout(toastTimer);
+toastTimer = setTimeout(() => $('toast').classList.remove('show'), 2600);
+} else {
+$('total').textContent = total; $('bar').style.width = Math.min(100, total / FLAGS[FLAGS.length - 1] * 100) + '%';
+}
+}
+
+function loop(now) {
+if (state !== 'play') return;
+const dt = Math.min((now - last) / 1000, 0.05); last = now; t += dt;
+// keyboard movement
+const dir = (keys.ArrowRight || keys.d || keys.D ? 1 : 0) - (keys.ArrowLeft || keys.a || keys.A || keys.q || keys.Q ? 1 : 0);
+P.x = Math.max(P.w / 2, Math.min(W - P.w / 2, P.x + dir * 420 * dt));
+// spawning
+spawnT -= dt;
+if (spawnT <= 0) { spawn(); spawnT = Math.max(0.28, 0.85 - t * 0.008); }
+// update items
+for (const it of items) {
+it.y += it.vy * dt; it.rot += it.vr * dt;
+const hit = it.y + it.s > P.y - P.h / 2 && it.y - it.s < P.y + P.h / 2 && Math.abs(it.x - P.x) < P.w / 2 + it.s * .6;
+if (hit && !it.dead) {
+it.dead = true;
+if (it.type === 'data') collect(1, it.x, it.y, '#C6F36B');
+else if (it.type === 'key') collect(5, it.x, it.y, '#FFB86B');
+else { lives--; shake = .3; burst(it.x, it.y, '#FF5C7A', 18); updateHud(); if (lives <= 0) return gameOver(); }
+}
+}
+items = items.filter(it => !it.dead && it.y < H + 30);
+for (const p of particles) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 400 * dt; p.life -= dt; }
+particles = particles.filter(p => p.life > 0);
+shake = Math.max(0, shake - dt);
+draw();
+requestAnimationFrame(loop);
+}
+
+function gameOver() {
+state = 'over'; store.set('best', best); draw(); renderFlags(); showOverlayForState();
+}
+
+function draw() {
+ctx.save();
+if (shake > 0) ctx.translate((Math.random() - .5) * 10 * shake, (Math.random() - .5) * 10 * shake);
+ctx.fillStyle = '#0A0B0D'; ctx.fillRect(-10, -10, W + 20, H + 20);
+// grid
+ctx.strokeStyle = '#15181D'; ctx.lineWidth = 1;
+for (let x = 0; x <= W; x += 32) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+for (let y = (t * 40) % 32; y <= H; y += 32) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+// protected network line
+ctx.strokeStyle = '#24272D'; ctx.setLineDash([6, 6]); ctx.beginPath(); ctx.moveTo(0, H - 18); ctx.lineTo(W, H - 18); ctx.stroke(); ctx.setLineDash([]);
+ctx.fillStyle = '#5E636C'; ctx.font = '11px "JetBrains Mono", monospace'; ctx.fillText('LAN 192.168.0.0/24', 10, H - 5);
+// items
+for (const it of items) {
+ctx.save(); ctx.translate(it.x, it.y);
+if (it.type === 'data') {
+ctx.fillStyle = '#C6F36B'; ctx.fillRect(-it.s * .7, -it.s * .5, it.s * 1.4, it.s);
+ctx.fillStyle = '#0A0B0D'; ctx.font = 'bold 10px "JetBrains Mono", monospace'; ctx.textAlign = 'center'; ctx.fillText('01', 0, 4);
+} else if (it.type === 'key') {
+ctx.rotate(it.rot); ctx.strokeStyle = '#FFB86B'; ctx.lineWidth = 3;
+ctx.beginPath(); ctx.arc(-4, 0, 6, 0, Math.PI * 2); ctx.moveTo(2, 0); ctx.lineTo(13, 0); ctx.moveTo(9, 0); ctx.lineTo(9, 5); ctx.moveTo(13, 0); ctx.lineTo(13, 5); ctx.stroke();
+} else {
+ctx.rotate(it.rot); ctx.fillStyle = '#FF5C7A';
+ctx.beginPath(); for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2, r = i % 2 ? it.s * .55 : it.s; ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); } ctx.closePath(); ctx.fill();
+ctx.fillStyle = '#0A0B0D'; ctx.fillRect(-2, -5, 4, 7); ctx.fillRect(-2, 4, 4, 3);
+}
+ctx.restore();
+}
+// particles
+for (const p of particles) { ctx.globalAlpha = Math.max(0, p.life / .6); ctx.fillStyle = p.color; ctx.fillRect(p.x - 2, p.y - 2, 4, 4); }
+ctx.globalAlpha = 1;
+// firewall paddle
+const x0 = P.x - P.w / 2, y0 = P.y - P.h / 2;
+ctx.shadowColor = '#C6F36B'; ctx.shadowBlur = 14; ctx.fillStyle = '#C6F36B';
+ctx.fillRect(x0, y0, P.w, P.h); ctx.shadowBlur = 0;
+ctx.fillStyle = '#0A0B0D';
+for (let bx = x0 + 6; bx < x0 + P.w - 6; bx += 14) ctx.fillRect(bx, y0 + 3, 10, P.h - 6);
+ctx.restore();
+}
+
+// ---------- input ----------
+function pointerX(e) { const r = cv.getBoundingClientRect(); return (e.clientX - r.left) / r.width * W; }
+$('stage').addEventListener('pointermove', e => { if (state === 'play') P.x = Math.max(P.w / 2, Math.min(W - P.w / 2, pointerX(e))); });
+$('stage').addEventListener('pointerdown', e => { if (state === 'play') P.x = Math.max(P.w / 2, Math.min(W - P.w / 2, pointerX(e))); });
+window.addEventListener('keydown', e => {
+if (state === 'play' && ['ArrowLeft', 'ArrowRight'].includes(e.key)) e.preventDefault();
+keys[e.key] = true;
+if ((e.key === 'p' || e.key === 'P' || e.key === 'Escape') && state === 'play') pause();
+else if ((e.key === 'p' || e.key === 'P') && state === 'paused') resume();
+});
+window.addEventListener('keyup', e => { keys[e.key] = false; });
+document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+$('startBtn').addEventListener('click', () => state === 'paused' ? resume() : start());
+$('resetBtn').addEventListener('click', () => { total = 0; best = 0; store.set('total', 0); store.set('best', 0); justUnlocked = -1; renderFlags(); updateHud(); });
+
+initI18n(I18N, tr => { T = tr; renderFlags(); showOverlayForState(); });
+draw();
+</script>
+</body>
+</html>

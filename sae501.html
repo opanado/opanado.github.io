@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SAÉ 501 · Infrastructure WSL2025 · Wassim Mzoughi</title>
+<meta name="claude:search" content="Étude de cas d’un projet universitaire : l’infrastructure informatique complète d’une entreprise fictive sur trois sites, construite en équipe en huit jours. Schéma d’architecture réseau, rôle personnel, pannes résolues et compétences. Page de portfolio sombre au style terminal, en français et en anglais.">
+<meta name="description" content="SAÉ 501 du BUT R&T : infrastructure complète de l’entreprise WSL2025 (Active Directory, PKI, messagerie, VPN, pare-feu, supervision) déployée en 8 jours sur ESXi.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%230E0F11%27/%3E%3Ctext x=%274%27 y=%2722%27 font-family=%27monospace%27 font-size=%2716%27 font-weight=%27700%27 fill=%27%23C6F36B%27%3E~w%3C/text%3E%3C/svg%3E">
+<meta name="theme-color" content="#0E0F11">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="motion.css">
+<script src="motion.js"></script>
+<style>
+.diagram{overflow-x:auto;margin:1rem 0 2rem;border:1px solid var(--line);border-radius:12px;background:#0A0B0D}
+.diagram svg{display:block;width:100%;min-width:760px;height:auto}
+.diagram .z{fill:none;stroke:var(--line2);stroke-dasharray:4 4}
+.diagram .zl{fill:var(--muted);font:600 13px var(--mono)}
+.diagram .zs{fill:var(--dim);font:11px var(--mono)}
+.diagram .n rect{fill:var(--card);stroke:var(--line2)}
+.diagram .n text{fill:var(--text);font:600 12px var(--mono);text-anchor:middle}
+.diagram .m rect{fill:#14170F;stroke:var(--accent)}
+.diagram .m text{fill:var(--accent)}
+.diagram .host{fill:none;stroke:var(--accent);stroke-width:1.5}
+.diagram .ln{stroke:#4A4F58;stroke-width:1.5;fill:none}
+.diagram .la{fill:var(--dim);font:11px var(--mono);text-anchor:middle}
+.diagram .lg{fill:var(--muted);font:12px Inter,sans-serif}
+.machines{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:1.25rem}
+.machine{padding:1.25rem;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+.machine h4{margin:0;font-family:var(--mono);font-size:1rem;color:var(--accent)}
+.machine .sys{display:block;margin:.2rem 0 .75rem;font-family:var(--mono);font-size:.8rem;color:var(--dim)}
+.machine p{margin:0;color:#C9CCD2;line-height:1.6}
+.bug{padding:1.5rem;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+.bug h3{margin:0 0 1rem;font-size:1.2rem}
+.bug dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:.6rem 1rem}
+.bug dt{font-family:var(--mono);font-size:.8rem;color:var(--accent);padding-top:.2rem}
+.bug dd{margin:0;color:#C9CCD2;line-height:1.6}
+.bugs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(440px,100%),1fr));gap:1.25rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+<a href="index.html#top">~/wassim<span class="acc">_</span></a>
+<div class="right">
+<nav aria-label="Menu">
+<a href="breach.html" data-i18n="nav.game"></a>
+<a href="alternance.html" data-i18n="nav.alternance"></a>
+<a href="sae501.html" aria-current="page">sae 501</a>
+<a href="index.html#projects" data-i18n="nav.projects"></a>
+<a href="index.html#skills" data-i18n="nav.skills"></a>
+<a href="#contact" class="hl">contact</a>
+</nav>
+<div class="lang" role="group" aria-label="Langue / Language">
+<button type="button" data-lang="fr" aria-pressed="true">FR</button>
+<button type="button" data-lang="en" aria-pressed="false">EN</button>
+</div>
+</div>
+</header>
+
+<main>
+<div class="hero" id="top" style="padding-top:4rem">
+<a class="back" href="index.html" data-i18n="back"></a>
+<span class="prompt">$ cat sae501.md</span>
+<h1 data-i18n="h1"></h1>
+<div class="kicker">
+<span>BUT3 R&amp;T · SAÉ 501</span>
+<span data-i18n="kTeam"></span>
+<span data-i18n="kDate"></span>
+<span>WorldSkills · IT Network Systems Administration</span>
+</div>
+<p class="lead" data-i18n="intro"></p>
+</div>
+
+<div class="stats" id="stats"></div>
+
+<section id="context">
+<h2>// <span data-i18n="h.context"></span></h2>
+<div class="prose"><p data-i18n="ctx1"></p><p data-i18n="ctx2"></p></div>
+<ol class="steps" id="timeline"></ol>
+</section>
+
+<section id="architecture">
+<h2>// <span data-i18n="h.arch"></span></h2>
+<div class="prose"><p data-i18n="arch1"></p></div>
+<div class="diagram" role="img" aria-labelledby="diag-title">
+<svg viewBox="0 0 1000 580" xmlns="http://www.w3.org/2000/svg">
+<title id="diag-title" data-i18n="diagTitle"></title>
+<!-- zones -->
+<rect class="z" x="20" y="20" width="400" height="190" rx="12"/>
+<text class="zl" x="40" y="46">INTERNET</text><text class="zs" x="40" y="64">VRF INET · BGP · 8.8.6.0/29</text>
+<rect class="z" x="580" y="20" width="400" height="190" rx="12"/>
+<text class="zl" x="600" y="46">REMOTE · WSFR</text><text class="zs" x="600" y="64">VRF MAN · OSPF MD5 · 10.6.100.0/25</text>
+<rect class="z" x="20" y="250" width="960" height="310" rx="12"/>
+<text class="zl" x="40" y="276" data-i18n="dHq"></text><text class="zs" x="40" y="294">10.6.0.0/16 · Cisco 3750-X / 2960 / 2901 / 1941</text>
+
+<!-- links -->
+<path class="ln" d="M220 168 V230 H415 V318"/>
+<path class="ln" d="M780 168 V230 H585 V318"/>
+<text class="la" x="318" y="224">BGP · NAT/PAT</text>
+<text class="la" x="682" y="224">OSPF MD5 · MAN</text>
+<path class="ln" d="M415 354 V378 M585 354 V378 M415 414 V438 M585 414 V438 M470 396 H530"/>
+<text class="la" x="500" y="390">LACP</text>
+<path class="ln" d="M640 456 H690"/>
+<text class="la" x="664" y="448">trunk</text>
+<path class="ln" d="M360 456 H300"/>
+
+<!-- internet nodes -->
+<g class="n"><rect x="160" y="132" width="120" height="36" rx="6"/><text x="220" y="155">WANRTR</text></g>
+<g class="n"><rect x="40" y="82" width="160" height="36" rx="6"/><text x="120" y="105">DNSSRV · root CA</text></g>
+<g class="n"><rect x="220" y="82" width="180" height="36" rx="6"/><text x="310" y="105">INETSRV · web HA</text></g>
+<g class="n"><rect x="300" y="132" width="100" height="36" rx="6"/><text x="350" y="155">VPNCLT</text></g>
+<!-- remote nodes -->
+<g class="n"><rect x="720" y="132" width="120" height="36" rx="6"/><text x="780" y="155">REMFW</text></g>
+<g class="n"><rect x="600" y="82" width="170" height="36" rx="6"/><text x="685" y="105">REMDCSRV</text></g>
+<g class="n"><rect x="790" y="82" width="170" height="36" rx="6"/><text x="875" y="105">REMINFRASRV</text></g>
+<!-- HQ network -->
+<g class="n"><rect x="360" y="318" width="110" height="36" rx="6"/><text x="415" y="341">EDGE1</text></g>
+<g class="n"><rect x="530" y="318" width="110" height="36" rx="6"/><text x="585" y="341">EDGE2</text></g>
+<g class="n"><rect x="360" y="378" width="110" height="36" rx="6"/><text x="415" y="401">CORESW1</text></g>
+<g class="n"><rect x="530" y="378" width="110" height="36" rx="6"/><text x="585" y="401">CORESW2</text></g>
+<g class="n"><rect x="360" y="438" width="110" height="36" rx="6"/><text x="415" y="461">ACCSW1</text></g>
+<g class="n"><rect x="530" y="438" width="110" height="36" rx="6"/><text x="585" y="461">ACCSW2</text></g>
+<text class="la" x="500" y="508">HSRP · Rapid-PVST · VTPv2</text>
+<text class="la" x="500" y="526">port-security · BPDU Guard</text>
+<!-- HQ left: VLANs + clients -->
+<g class="n"><rect x="40" y="318" width="120" height="30" rx="6"/><text x="100" y="338">HQWLC</text></g>
+<g class="m"><rect x="170" y="318" width="120" height="30" rx="6"/><text x="230" y="338">HQCLT</text></g>
+<g class="m"><rect x="170" y="356" width="120" height="30" rx="6"/><text x="230" y="376">MGMTCLT</text></g>
+<text class="zs" x="40" y="414">VLAN 10 · Serveurs / Servers</text>
+<text class="zs" x="40" y="432">VLAN 20 · Clients (/23)</text>
+<text class="zs" x="40" y="450">VLAN 30 · DMZ</text>
+<text class="zs" x="40" y="468">VLAN 40 · Guest</text>
+<text class="zs" x="40" y="486">VLAN 50 · IoT</text>
+<text class="zs" x="40" y="504">VLAN 99 · Management</text>
+<text class="zs" x="40" y="522">VLAN 666 · Blackhole</text>
+<!-- ESXi host -->
+<rect class="host" x="690" y="300" width="270" height="244" rx="10"/>
+<text class="zl" x="706" y="324" style="fill:var(--accent)">ESXi 8.0 · B2SRV4</text>
+<text class="zs" x="706" y="341" data-i18n="dMine"></text>
+<g class="m"><rect x="706" y="354" width="114" height="30" rx="6"/><text x="763" y="374">DCWSL</text></g>
+<g class="m"><rect x="830" y="354" width="114" height="30" rx="6"/><text x="887" y="374">HQDCSRV</text></g>
+<g class="m"><rect x="706" y="392" width="114" height="30" rx="6"/><text x="763" y="412">HQINFRASRV</text></g>
+<g class="m"><rect x="830" y="392" width="114" height="30" rx="6"/><text x="887" y="412">HQMAILSRV</text></g>
+<g class="m"><rect x="706" y="430" width="114" height="30" rx="6"/><text x="763" y="450">SUPSRV</text></g>
+<g class="m"><rect x="830" y="430" width="114" height="30" rx="6"/><text x="887" y="450">HQFWSRV</text></g>
+<rect class="z" x="822" y="470" width="130" height="64" rx="8"/>
+<text class="zs" x="832" y="486">DMZ · VLAN 30</text>
+<g class="m"><rect x="830" y="494" width="114" height="30" rx="6"/><text x="887" y="514">HQWEBSRV</text></g>
+<path class="ln" d="M887 460 V494"/>
+</svg>
+</div>
+<div class="cols3" id="arch-boxes"></div>
+</section>
+
+<section id="role">
+<h2>// <span data-i18n="h.role"></span></h2>
+<div class="prose"><p data-i18n="role1"></p></div>
+<div class="machines" id="machines"></div>
+<div class="callout"><b data-i18n="roleNoteLabel"></b><span data-i18n="roleNote"></span></div>
+</section>
+
+<section id="problems">
+<h2>// <span data-i18n="h.problems"></span></h2>
+<div class="prose"><p data-i18n="prob1"></p></div>
+<div class="bugs" id="bugs"></div>
+</section>
+
+<section id="tests">
+<h2>// <span data-i18n="h.tests"></span></h2>
+<div class="prose"><p data-i18n="tests1"></p></div>
+<div class="tags" id="scenarios"></div>
+<pre class="term" style="margin-top:1.5rem"><span class="c"># J34/J35 · <span data-i18n="nmapNote"></span></span>
+<span class="a">$</span> nmap -Pn 217.6.160.1
+PORT     STATE    SERVICE
+80/tcp   open     http
+443/tcp  open     https
+3389/tcp open     ms-wbt-server
+<span class="c"># <span data-i18n="nmapRest"></span></span></pre>
+</section>
+
+<section id="skills">
+<h2>// <span data-i18n="h.skills"></span></h2>
+<div class="cols3" id="skills-boxes"></div>
+<div class="tags" id="stack" style="margin-top:1.5rem"></div>
+</section>
+
+<section id="takeaways">
+<h2>// <span data-i18n="h.take"></span></h2>
+<div class="cols3" id="take"></div>
+<div class="callout" style="border-color:var(--accent)"><b data-i18n="againLabel"></b><span data-i18n="again"></span></div>
+</section>
+</main>
+
+<footer id="contact">
+<div><h2 data-i18n="contactTitle"></h2><span class="mail">wassimmzoughi42@gmail.com</span></div>
+<div class="btns">
+<a class="btn primary" href="mailto:wassimmzoughi42@gmail.com" data-i18n="ctaContact"></a>
+<a class="btn" href="https://github.com/opanado" target="_blank" rel="noopener">GitHub</a>
+</div>
+</footer>
+<p class="copy">© <span id="year"></span> Wassim Mzoughi</p>
+</div>
+
+<script src="i18n.js"></script>
+<script>
+const I18N = {
+fr: {
+title: 'SAÉ 501 · Infrastructure WSL2025 · Wassim Mzoughi',
+nav: { game: 'jeux', alternance: 'alternance', projects: 'projets', skills: 'compétences' },
+back: '← retour au portfolio',
+h1: 'L’infrastructure complète d’une entreprise, en 8 jours.',
+kTeam: 'Équipe de 4 · groupe 6', kDate: 'Décembre 2026',
+intro: 'Avec mon équipe, j’ai construit le réseau et les services d’une entreprise de 120 salariés répartie sur trois sites, d’après une épreuve des Olympiades des métiers WorldSkills. J’étais responsable de l’hyperviseur ESXi et de tous les serveurs du siège : annuaire, PKI, messagerie, web, VPN, pare-feu et supervision.',
+stats: [['8 jours','du réseau vide à la démonstration'],['~10','serveurs Windows et Linux déployés par moi'],['55','jalons prouvés par des traces'],['13','scénarios de démo validés côté client']],
+h: { context: 'contexte', arch: 'architecture', role: 'mon rôle', problems: 'pannes résolues', tests: 'tests & démonstration', skills: 'compétences mobilisées', take: 'ce que je retiens' },
+ctx1: 'L’entreprise fictive WSL2025 (wsl2025.org) organise la compétition mondiale des métiers à Lyon. Elle passe à environ 120 salariés et doit renouveler son réseau local et étendu ; WorldSkills France utilise la même infrastructure depuis un site distant relié par une liaison MAN privée.',
+ctx2: 'Le sujet insiste sur un point : le fonctionnement réel compte plus que la configuration. Chaque service doit être testé depuis un poste client, et chaque étape est prouvée par un jalon (capture, configuration ou PDF). La gestion de projet était aussi notée : Kanban et Gantt sur Vikunja, compte rendu quotidien et point d’équipe chaque matin.',
+timeline: ['7 → 11/12 · socle commun : réseau, Active Directory, PKI, services','14 → 15/12 · spécialités Cyber et IoT, répétition générale','16/12 · démonstration de 45 min devant le jury, puis rapport'],
+diagTitle: 'Schéma de l’infrastructure WSL2025 : Internet, site distant et siège, avec mes machines en vert',
+dHq: 'SIÈGE · HQ', dMine: 'mon périmètre (en vert)',
+arch1: 'Trois sites : le siège (HQ), le site distant de WorldSkills France et une zone Internet simulée. Vrai matériel Cisco, Windows Server 2025 pour l’annuaire et le web, Debian 13 en ligne de commande pour les serveurs Linux, Windows 11 pour les clients. En vert, les machines dont j’étais responsable.',
+arch: [
+['Commutation & VLAN',['2 cœurs + 2 accès, VLAN distribués en VTPv2','Liens entre cœurs agrégés en LACP','Rapid-PVST, port-security, BPDU Guard','Adressage VLSM au plus juste (/23 clients)']],
+['Routage & redondance',['Routage inter-VLAN et HSRP sur les cœurs','NAT/PAT et BGP vers Internet (VRF INET)','OSPF authentifié MD5 vers le site distant']],
+['Virtualisation & Wi-Fi',['Serveurs du siège sur ESXi 8.0, un port group par VLAN','DMZ isolée entre pare-feu et serveur web','3 SSID : 802.1X, portail invité, IoT par MAC']]
+],
+role1: 'L’équipe s’est réparti le réseau Cisco, le site distant, la zone Internet et le Wi-Fi. J’ai pris l’hôte ESXi et toutes les machines virtuelles du siège, c’est-à-dire le cœur des services dont tout le reste dépend.',
+machines: [
+['ESXi · B2SRV4','VMware ESXi 8.0 + Catalyst 2960','Installation, vSwitch et groupes de ports par VLAN, trunk vers l’accès, modèle Debian 13 et procédure de clonage.'],
+['DCWSL','Windows Server 2025','Racine de la forêt wsl2025.org, zone DNS interne signée en DNSSEC.'],
+['HQDCSRV','Windows Server 2025','Domaine hq.wsl2025.org, OU et groupes AGDLP, 1000 utilisateurs par script, RAID 5 + DFS, GPO, autorité subordonnée WSFR-SUB-CA, NPS pour le 802.1X.'],
+['HQINFRASRV','Debian 13','DHCP en failover, LVM, cible iSCSI, Samba joint à l’AD, OpenVPN, serveur de temps de référence.'],
+['HQMAILSRV','Debian 13','Postfix et Dovecot authentifiés en LDAPS, webmail Roundcube, stockage ZFS chiffré, DHCP secondaire.'],
+['HQWEBSRV','Windows Server 2025','IIS en HTTPS, site réservé au groupe Sales, RDS avec RD Gateway et Word/Excel en RemoteApp.'],
+['HQFWSRV','Debian 13','Pare-feu nftables en refus par défaut, DNAT vers la DMZ (80, 443, 3389 seulement), Fail2Ban.'],
+['SUPSRV','Debian 13','Zabbix 7 : agents sur les serveurs, SNMP sur le réseau, alertes par mail.'],
+['HQCLT · MGMTCLT · VPNCLT','Windows 11, Debian','Postes de test : jonction au domaine, tests utilisateurs, profil VPN.']
+],
+roleNoteLabel: 'coordination',
+roleNote: 'Ce périmètre m’a obligé à travailler avec tout le monde : l’équipe réseau pour le routage et les NAT publics, l’équipe Internet pour faire signer mon autorité subordonnée par la racine.',
+prob1: 'Les pannes les plus formatrices n’étaient pas des erreurs de configuration, mais des dépendances cachées entre services. À chaque fois, même démarche : observer le symptôme côté client, lire les journaux, remonter à la dépendance en cause.',
+labels: ['symptôme','cause','correctif'],
+bugs: [
+['L’horloge de l’hyperviseur','Plusieurs VM dérivaient d’environ 12 minutes, même après remise à l’heure manuelle.','L’hôte ESXi, sans NTP, avait 12 minutes d’avance et les VM se recalaient sur lui.','Heure de l’hôte corrigée, HQINFRASRV synchronisé sur l’hyperviseur puis diffusant l’heure en NTP authentifié. Kerberos, certificats et journaux en dépendent.'],
+['Un resolv.conf vide','Sur HQINFRASRV, les noms du domaine ne se résolvaient plus.','Le client DHCP réécrivait le fichier de résolution DNS et le laissait vide.','DNS des contrôleurs remis (10.6.10.1 et .2), dhcpcd empêché de réécrire le fichier, autres serveurs Linux vérifiés.'],
+['Des comptes refusés par la messagerie','Les comptes de test tom, emma et jean ne pouvaient pas se connecter au mail.','Créés pour Samba sans adresse mail ni UPN, alors que Dovecot cherche l’utilisateur par son mail puis s’authentifie par UPN.','Attributs complétés dans l’AD. Leçon : un compte de test doit avoir tous les attributs d’un vrai compte.'],
+['LDAP, pont et forêt','Liaison LDAP refusée, client VPN injoignable, mail impossible vers le site distant.','Windows Server 2025 refuse la liaison simple ; le mode promiscuité d’ESXi renvoyait les trames au pont ; recherche LDAP limitée au domaine.','Passage en LDAPS avec signature réactivée, apprentissage MAC désactivé sur l’interface du pont, base de recherche élargie à toute la forêt.']
+],
+tests1: 'Le travail était découpé en 55 jalons ; j’ai porté la majorité des jalons de services du siège. Le 15/12, nous avons fait une répétition générale sur la grille du jury : treize scénarios validés depuis les postes clients, anomalies corrigées le jour même et consignées dans un bilan des tests.',
+scenarios: ['Bail DHCP et bascule failover','Partages et droits','GPO','Mail siège → site distant','Webmail HTTPS','RDS et RemoteApp','Site réservé aux commerciaux','Scan nmap du pare-feu','VPN depuis Internet','Alerte Zabbix par mail','Relance du script 1000 utilisateurs'],
+nmapNote: 'vérification du filtrage depuis Internet',
+nmapRest: 'tous les autres ports filtrés',
+skills: [
+['Administrer les réseaux et l’Internet',['Virtualisation ESXi et réseau par VLAN','DHCP failover, DNS et DNSSEC','AD multi-domaines, partages, GPO']],
+['Connecter entreprises et usagers',['Messagerie et webmail','Publication web et RDS vers Internet','VPN d’accès distant']],
+['Sécuriser et surveiller (parcours Cyber)',['PKI et certificats sur tous les services','nftables en refus par défaut, Fail2Ban','Zabbix, alertes, scans nmap']]
+],
+stack: ['VMware ESXi','Windows Server 2025','Debian 13','Active Directory','AD CS / PKI','DNSSEC','isc-dhcp-server','Samba','iSCSI','LVM','ZFS','Postfix','Dovecot','Roundcube','IIS','RDS','OpenVPN','nftables','Fail2Ban','Zabbix','Ansible','PowerShell','NPS / RADIUS','Vikunja','Git'],
+take: [
+['Tester côté client',['Un service qui démarre n’est pas un service qui marche','Seul l’usage réel depuis un poste le prouve']],
+['Penser en dépendances',['Heure, DNS, annuaire et PKI sont les fondations','Une erreur à ce niveau apparaît souvent loin de sa cause']],
+['Documenter au fil de l’eau',['Jalons, bilan des tests et dépôt Git','Pour reprendre chaque matin et expliquer mes choix']]
+],
+againLabel: 'ce que je ferais autrement',
+again: 'Configurer le NTP de l’hyperviseur dès l’installation, créer des comptes de test complets dès le départ, et retirer plus tôt les configurations temporaires qui compliquent le diagnostic. Je veux maintenant approfondir la PKI et l’automatisation avec Ansible.',
+contactTitle: 'Une question sur ce projet ?', ctaContact: 'Me contacter'
+},
+en: {
+title: 'SAÉ 501 · WSL2025 infrastructure · Wassim Mzoughi',
+nav: { game: 'games', alternance: 'apprenticeship', projects: 'projects', skills: 'skills' },
+back: '← back to portfolio',
+h1: 'A whole company’s IT infrastructure, in 8 days.',
+kTeam: 'Team of 4 · group 6', kDate: 'December 2026',
+intro: 'With my team, I built the network and services of a 120-employee company spread over three sites, based on a WorldSkills national competition task. I owned the ESXi hypervisor and every headquarters server: directory, PKI, email, web, VPN, firewall and monitoring.',
+stats: [['8 days','from empty network to live demo'],['~10','Windows and Linux servers I deployed'],['55','milestones backed by evidence'],['13','demo scenarios validated from clients']],
+h: { context: 'context', arch: 'architecture', role: 'my role', problems: 'problems solved', tests: 'testing & demo', skills: 'skills used', take: 'takeaways' },
+ctx1: 'The fictional company WSL2025 (wsl2025.org) organises the world skills competition in Lyon. It is growing to about 120 employees and needs a new local and wide area network; WorldSkills France uses the same infrastructure from a remote site over a private MAN link.',
+ctx2: 'The brief was clear: real-world function matters more than configuration. Every service had to be tested from a client machine, and every step proven by a milestone (screenshot, config or PDF). Project management was graded too: Kanban and Gantt in Vikunja, daily reports and a team stand-up every morning.',
+timeline: ['7 → 11 Dec · core build: network, Active Directory, PKI, services','14 → 15 Dec · Cyber and IoT specialisms, full rehearsal','16 Dec · 45-minute demo to the jury, then final report'],
+diagTitle: 'Diagram of the WSL2025 infrastructure: Internet, remote site and headquarters, with my machines in green',
+dHq: 'HEADQUARTERS · HQ', dMine: 'my scope (in green)',
+arch1: 'Three sites: headquarters (HQ), the WorldSkills France remote site and a simulated Internet. Real Cisco hardware, Windows Server 2025 for directory and web, command-line Debian 13 for Linux servers, Windows 11 clients. Machines I was responsible for are in green.',
+arch: [
+['Switching & VLANs',['2 core + 2 access switches, VLANs via VTPv2','Core links bundled with LACP','Rapid-PVST, port-security, BPDU Guard','Tight VLSM addressing (/23 for clients)']],
+['Routing & redundancy',['Inter-VLAN routing and HSRP on the core','NAT/PAT and BGP to the Internet (VRF INET)','MD5-authenticated OSPF to the remote site']],
+['Virtualisation & Wi-Fi',['HQ servers on ESXi 8.0, one port group per VLAN','Isolated DMZ between firewall and web server','3 SSIDs: 802.1X, guest portal, IoT by MAC']]
+],
+role1: 'The team split up the Cisco network, the remote site, the Internet zone and Wi-Fi. I took the ESXi host and every headquarters VM, the core services everything else depends on.',
+machines: [
+['ESXi · B2SRV4','VMware ESXi 8.0 + Catalyst 2960','Install, vSwitch and per-VLAN port groups, trunk to access layer, Debian 13 template and cloning procedure.'],
+['DCWSL','Windows Server 2025','Forest root wsl2025.org, internal DNS zone signed with DNSSEC.'],
+['HQDCSRV','Windows Server 2025','hq.wsl2025.org domain, OUs and AGDLP groups, 1,000 scripted users, RAID 5 + DFS, GPOs, WSFR-SUB-CA subordinate CA, NPS for 802.1X.'],
+['HQINFRASRV','Debian 13','Failover DHCP, LVM, iSCSI target, AD-joined Samba, OpenVPN, reference time server.'],
+['HQMAILSRV','Debian 13','Postfix and Dovecot authenticating over LDAPS, Roundcube webmail, encrypted ZFS storage, secondary DHCP.'],
+['HQWEBSRV','Windows Server 2025','IIS over HTTPS, Sales-only site, RDS with RD Gateway and Word/Excel as RemoteApp.'],
+['HQFWSRV','Debian 13','Default-deny nftables firewall, DNAT to the DMZ (80, 443, 3389 only), Fail2Ban.'],
+['SUPSRV','Debian 13','Zabbix 7: server agents, SNMP on network gear, email alerts.'],
+['HQCLT · MGMTCLT · VPNCLT','Windows 11, Debian','Test machines: domain join, user tests, VPN profile.']
+],
+roleNoteLabel: 'coordination',
+roleNote: 'This scope meant working with everyone: the network team for routing and public NAT, the Internet team to get my subordinate CA signed by the root.',
+prob1: 'The most instructive failures were not misconfigured services but hidden dependencies between them. Each time, the same method: observe the symptom on the client, read the server logs, trace back to the dependency at fault.',
+labels: ['symptom','cause','fix'],
+bugs: [
+['The hypervisor clock','Several VMs drifted by about 12 minutes, even after manual correction.','The ESXi host had no NTP, ran 12 minutes fast, and the VMs kept syncing to it.','Fixed the host time, synced HQINFRASRV to the hypervisor, then had it serve authenticated NTP. Kerberos, certificates and logs all depend on it.'],
+['An empty resolv.conf','On HQINFRASRV, domain names stopped resolving.','The DHCP client rewrote the DNS resolver file and left it empty.','Restored the domain controllers as DNS (10.6.10.1 and .2), stopped dhcpcd from rewriting the file, checked the other Linux servers.'],
+['Accounts rejected by email','Test accounts tom, emma and jean could not log in to mail.','Created for Samba with no email or UPN, while Dovecot looks users up by email then authenticates by UPN.','Completed their AD attributes. Lesson: a test account needs every attribute of a real one.'],
+['LDAP, bridge and forest','LDAP bind refused, VPN client unreachable, no mail to the remote site.','Windows Server 2025 rejects simple binds; ESXi promiscuous mode looped frames back to the bridge; LDAP search scoped to one domain.','Moved to LDAPS with signing back on, disabled MAC learning on the bridge interface, widened the search base to the whole forest.']
+],
+tests1: 'The work was split into 55 milestones, and I delivered most of the headquarters service ones. On 15 December we ran a full rehearsal against the jury’s grid: thirteen scenarios validated from client machines, with issues fixed the same day and logged in a test report.',
+scenarios: ['DHCP lease and failover','Shares and permissions','GPOs','Mail HQ → remote site','HTTPS webmail','RDS and RemoteApp','Sales-only website','Firewall nmap scan','VPN from the Internet','Zabbix email alert','Re-running the 1,000-user script'],
+nmapNote: 'checking the filtering from the Internet',
+nmapRest: 'every other port filtered',
+skills: [
+['Administer networks and the Internet',['ESXi virtualisation and VLAN networking','DHCP failover, DNS and DNSSEC','Multi-domain AD, shares, GPOs']],
+['Connect businesses and users',['Email and webmail','Publishing web and RDS to the Internet','Remote-access VPN']],
+['Secure and monitor (Cyber track)',['PKI and certificates on every service','Default-deny nftables, Fail2Ban','Zabbix, alerts, nmap scans']]
+],
+stack: ['VMware ESXi','Windows Server 2025','Debian 13','Active Directory','AD CS / PKI','DNSSEC','isc-dhcp-server','Samba','iSCSI','LVM','ZFS','Postfix','Dovecot','Roundcube','IIS','RDS','OpenVPN','nftables','Fail2Ban','Zabbix','Ansible','PowerShell','NPS / RADIUS','Vikunja','Git'],
+take: [
+['Test from the client',['A service that starts is not a service that works','Only real use from a client proves it']],
+['Think in dependencies',['Time, DNS, directory and PKI are the foundations','A fault there often shows up far from its cause']],
+['Document as you go',['Milestones, test report and Git repo','To pick up each morning and explain my choices']]
+],
+againLabel: 'what I’d do differently',
+again: 'Set up NTP on the hypervisor at install time, create complete test accounts from day one, and remove temporary configs earlier since they make troubleshooting harder. Next I want to go deeper into PKI and Ansible automation.',
+contactTitle: 'Questions about this project?', ctaContact: 'Get in touch'
+}
+};
+
+const chips = list => list.map(x => `<span>${esc(x)}</span>`).join('');
+const boxes = list => list.map(([h, l]) => `<div class="box"><h4>${esc(h)}</h4><ul>${l.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join('');
+
+initI18n(I18N, t => {
+document.getElementById('stats').innerHTML = t.stats.map(([v, l]) => `<div class="stat"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
+document.getElementById('timeline').innerHTML = t.timeline.map(s => `<li>${esc(s)}</li>`).join('');
+document.getElementById('arch-boxes').innerHTML = boxes(t.arch);
+document.getElementById('machines').innerHTML = t.machines.map(([n, s, d]) => `<div class="machine"><h4>${esc(n)}</h4><span class="sys">${esc(s)}</span><p>${esc(d)}</p></div>`).join('');
+document.getElementById('bugs').innerHTML = t.bugs.map(([h, ...rows]) => `<article class="bug"><h3>${esc(h)}</h3><dl>${rows.map((r, i) => `<dt>${esc(t.labels[i])}</dt><dd>${esc(r)}</dd>`).join('')}</dl></article>`).join('');
+document.getElementById('scenarios').innerHTML = chips(t.scenarios);
+document.getElementById('skills-boxes').innerHTML = boxes(t.skills);
+document.getElementById('stack').innerHTML = chips(t.stack);
+document.getElementById('take').innerHTML = boxes(t.take);
+});
+</script>
+</body>
+</html>

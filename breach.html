@@ -1,0 +1,610 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Breach · aventure CTF · Wassim Mzoughi</title>
+<meta name="description" content="Breach : une aventure de hacking éthique en 9 niveaux dans un terminal. Chaque flag débloque une partie du dossier de Wassim Mzoughi.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%230E0F11%27/%3E%3Ctext x=%274%27 y=%2722%27 font-family=%27monospace%27 font-size=%2716%27 font-weight=%27700%27 fill=%27%23C6F36B%27%3E~w%3C/text%3E%3C/svg%3E">
+<meta name="theme-color" content="#0E0F11">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<meta name="motion" content="lite">
+<link rel="stylesheet" href="motion.css">
+<script src="motion.js"></script>
+<style>
+.bwrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:1.5rem;align-items:start}
+@media (max-width:960px){.bwrap{grid-template-columns:1fr}}
+.term-box{border:1px solid var(--line2);border-radius:12px;background:#07080A;overflow:hidden;display:flex;flex-direction:column;height:min(70vh,640px);min-height:420px}
+.term-bar{display:flex;align-items:center;gap:.5rem;padding:.6rem .9rem;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:.78rem;color:var(--dim)}
+.term-bar i{width:10px;height:10px;border-radius:50%;background:#2E3138;display:inline-block}
+.term-bar span{margin-left:.5rem}
+.out{flex:1;overflow-y:auto;padding:1rem 1.1rem;font-family:var(--mono);font-size:.86rem;line-height:1.6;white-space:pre-wrap;word-break:break-word;color:#C9CCD2}
+.out .cmd{color:var(--text)}.out .cmd b{color:var(--accent);font-weight:600}
+.out .ok{color:var(--accent)}.out .err{color:#FF8A9E}.out .sys{color:#7CC4FF}.out .dim{color:var(--dim)}.out .warn{color:#FFB86B}
+.inrow{display:flex;align-items:center;gap:.5rem;padding:.7rem 1.1rem;border-top:1px solid var(--line);font-family:var(--mono);font-size:.86rem}
+.inrow label{color:var(--accent);white-space:nowrap}
+.inrow input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:var(--text);font:inherit;caret-color:var(--accent);min-height:32px}
+.quick{display:flex;flex-wrap:wrap;gap:.5rem;padding:0 1.1rem .8rem;}
+.quick button{font-family:var(--mono);font-size:.78rem;padding:.4rem .7rem;min-height:36px;border-radius:6px;border:1px solid var(--line2);background:var(--card);color:#C9CCD2;cursor:pointer}
+.quick button:hover{border-color:var(--accent)}
+.side{display:flex;flex-direction:column;gap:1rem}
+.mission{padding:1.1rem 1.2rem;border-radius:12px;background:var(--card);border:1px solid var(--line2)}
+.mission .lvl{font-family:var(--mono);font-size:.78rem;color:var(--accent)}
+.mission h3{margin:.35rem 0 .5rem;font-size:1.15rem}
+.mission p{margin:0;color:#C9CCD2;font-size:.92rem;line-height:1.55}
+.meter{display:flex;justify-content:space-between;font-family:var(--mono);font-size:.8rem;color:var(--dim)}
+.meter b{color:var(--text)}
+.pips{display:grid;grid-template-columns:repeat(9,1fr);gap:4px}
+.pips i{height:8px;border-radius:4px;background:var(--chip)}
+.pips i.on{background:var(--accent)}.pips i.cur{background:#4A5A2A}
+.dossier{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.55rem}
+.dossier li{padding:.8rem .95rem;border-radius:10px;border:1px solid var(--line);background:var(--card)}
+.dossier li .t{display:flex;justify-content:space-between;font-family:var(--mono);font-size:.75rem;color:var(--dim)}
+.dossier li h4{margin:.25rem 0 .15rem;font-size:.95rem}
+.dossier li p{margin:0;color:var(--muted);font-size:.86rem;line-height:1.5}
+.dossier li.lock h4,.dossier li.lock p{color:#5E636C}
+.dossier li.on{border-color:#3A4A1E}
+.dossier li.new{animation:pop .7s}
+@keyframes pop{0%{border-color:var(--accent);transform:scale(.97)}100%{transform:none}}
+.reset{background:none;border:0;color:var(--muted);font-family:var(--mono);font-size:.8rem;text-decoration:underline;cursor:pointer;padding:.5rem 0;text-align:left}
+.games{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:.25rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+<a href="index.html#top">~/wassim<span class="acc">_</span></a>
+<div class="right">
+<nav aria-label="Menu">
+<a href="breach.html" aria-current="page">breach</a>
+<a href="game.html">firewall</a>
+<a href="alternance.html" data-i18n="nav.alternance"></a>
+<a href="sae501.html">sae 501</a>
+<a href="index.html#contact" class="hl">contact</a>
+</nav>
+<div class="lang" role="group" aria-label="Langue / Language">
+<button type="button" data-lang="fr" aria-pressed="true">FR</button>
+<button type="button" data-lang="en" aria-pressed="false">EN</button>
+</div>
+</div>
+</header>
+
+<main>
+<div class="hero" style="padding:3rem 0 2rem;gap:1rem">
+<span class="prompt">$ ssh guest@breach.wassim.lab</span>
+<h1 data-i18n="h1" style="font-size:clamp(2.2rem,5vw,3.75rem)"></h1>
+<p class="lead" data-i18n="intro"></p>
+</div>
+
+<div class="bwrap">
+<div>
+<div class="term-box">
+<div class="term-bar"><i></i><i></i><i></i><span id="termTitle">guest@breach: ~</span></div>
+<div class="out" id="out" aria-live="polite" role="log"></div>
+<form class="inrow" id="form" autocomplete="off">
+<label for="cmd" id="ps1">guest@breach:~$</label>
+<input id="cmd" type="text" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Commande / Command">
+</form>
+<div class="quick" id="quick"></div>
+</div>
+<p class="small" style="font-family:var(--mono);font-size:.8rem;color:var(--dim);margin-top:.75rem" data-i18n="tips"></p>
+</div>
+
+<aside class="side">
+<div class="mission" aria-live="polite">
+<span class="lvl" id="mLvl"></span>
+<h3 id="mTitle"></h3>
+<p id="mText"></p>
+</div>
+<div class="meter"><span><span data-i18n="score"></span> <b id="score">0</b></span><span><span data-i18n="hintsUsed"></span> <b id="hints">0</b></span><span id="timer">00:00</span></div>
+<div class="pips" id="pips" aria-hidden="true"></div>
+<h2 style="margin:.5rem 0 0">// <span data-i18n="dossierTitle"></span></h2>
+<ul class="dossier" id="dossier"></ul>
+<button type="button" class="reset" id="resetBtn" data-i18n="reset"></button>
+</aside>
+</div>
+</main>
+
+<p class="copy" style="margin-top:4rem">© <span id="year"></span> Wassim Mzoughi</p>
+</div>
+
+<script src="i18n.js"></script>
+<script>
+// ======================= content =======================
+const AUTH_LOG = (() => {
+  const L = [];
+  const d = (m, s) => `Nov  3 0${2 + Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  const ev = [
+    [1, 'Accepted password for wassim from 10.0.0.12 port 51022 ssh2'],
+    [3, 'Failed password for admin from 203.0.113.7 port 40112 ssh2'],
+    [4, 'Failed password for admin from 203.0.113.7 port 40114 ssh2'],
+    [6, 'Failed password for root from 198.51.100.23 port 33001 ssh2'],
+    [7, 'Failed password for test from 192.0.2.44 port 52200 ssh2'],
+    [8, 'Failed password for admin from 203.0.113.7 port 40118 ssh2'],
+    [9, 'Failed password for root from 198.51.100.23 port 33004 ssh2'],
+    [11, 'Failed password for oracle from 192.0.2.44 port 52207 ssh2'],
+    [12, 'Failed password for admin from 203.0.113.7 port 40121 ssh2'],
+    [13, 'Failed password for root from 198.51.100.23 port 33009 ssh2'],
+    [15, 'Accepted publickey for backup from 10.0.0.30 port 41900 ssh2'],
+    [16, 'Failed password for admin from 203.0.113.7 port 40125 ssh2'],
+    [17, 'Failed password for root from 198.51.100.23 port 33012 ssh2'],
+    [19, 'Failed password for admin from 203.0.113.7 port 40129 ssh2'],
+    [20, 'Failed password for root from 198.51.100.23 port 33015 ssh2'],
+    [22, 'Failed password for pi from 192.0.2.44 port 52219 ssh2'],
+    [23, 'Failed password for admin from 203.0.113.7 port 40133 ssh2'],
+    [24, 'Accepted password for root from 198.51.100.23 port 33018 ssh2'],
+    [25, 'session opened for user root by (uid=0)'],
+    [27, 'Failed password for admin from 203.0.113.7 port 40137 ssh2'],
+    [29, 'Failed password for admin from 203.0.113.7 port 40141 ssh2'],
+    [31, 'Accepted password for wassim from 10.0.0.12 port 51188 ssh2'],
+    [33, 'Failed password for guest from 192.0.2.44 port 52230 ssh2'],
+    [35, 'Disconnected from 203.0.113.7 port 40141 [preauth]']
+  ];
+  ev.forEach(([m, txt], i) => L.push(`${d(m, (i * 17) % 60)} srv-01 sshd[${4100 + i * 3}]: ${txt}`));
+  return L.join('\n');
+})();
+
+const CALLFLOW = `# callflow.cfg  —  site: HELPDESK (lab)
+# caller's complaint: see ticket.txt
+number      = 01 23 45 67 89
+schedule    = MON-FRI 08:00-12:30, 13:30-18:00
+
+[in_hours]
+step1 = ring GROUP_1 (ext 101, 102, 103)  timeout 20s
+step2 = ring GROUP_2 (ext 201, 202)       timeout 15s
+step3 = goto voicemail_900
+
+[out_of_hours]
+step1 = play closed_msg
+step2 = hangup
+
+[holidays]
+step1 = play holiday_msg
+step2 = hangup`;
+
+// fs entries: string or {fr, en}
+const LEVELS = [
+{ // 1
+  fs: { 'readme.txt': {
+    fr: 'Bienvenue, recrue.\n\nCe serveur est un terrain d’entraînement. Chaque niveau cache un flag au format FLAG{...}.\nQuand tu le trouves, tape :  submit FLAG{...}\n\nTon premier flag : FLAG{hello_world}',
+    en: 'Welcome, recruit.\n\nThis server is a training ground. Every level hides a flag formatted FLAG{...}.\nWhen you find it, type:  submit FLAG{...}\n\nYour first flag: FLAG{hello_world}' } },
+  flag: 'FLAG{hello_world}'
+},
+{ // 2
+  fs: {
+    'notes.txt': { fr: 'Note de l’admin : j’ai rangé la sauvegarde là où personne ne regarde.\nSur Linux, un fichier dont le nom commence par un point est caché…', en: 'Admin note: I put the backup where nobody looks.\nOn Linux, a file whose name starts with a dot is hidden…' },
+    'todo.txt': '- patch the web server\n- rotate passwords\n- delete old backups (!)',
+    '.backup': '# backup 2026-10-30\nFLAG{dot_files_are_not_secret}'
+  },
+  flag: 'FLAG{dot_files_are_not_secret}'
+},
+{ // 3
+  fs: {
+    'message.b64': 'RkxBR3tiYXNlNjRfaXNfbm90X2VuY3J5cHRpb259',
+    'info.txt': { fr: 'Message intercepté. Les caractères A–Z, a–z, 0–9, + et / … ça te dit quelque chose ?', en: 'Intercepted message. Characters A–Z, a–z, 0–9, + and / … ring a bell?' }
+  },
+  flag: 'FLAG{base64_is_not_encryption}'
+},
+{ // 4
+  fs: {
+    'intercepted.txt': 'gur synt vf SYNT{ebg13_fgevxrf_onpx}',
+    'clue.txt': { fr: 'Jules César décalait chaque lettre. Ici, le décalage vaut la moitié de l’alphabet.', en: 'Julius Caesar shifted every letter. Here, the shift is half the alphabet.' }
+  },
+  flag: 'FLAG{rot13_strikes_back}'
+},
+{ // 5
+  fs: {
+    'logs/auth.log': AUTH_LOG,
+    'logs/README': { fr: 'Incident du 3 novembre. Une IP a tenté plusieurs mots de passe puis a RÉUSSI à se connecter.\nLe flag est FLAG{adresse_ip} de cet attaquant. Exemple : FLAG{1.2.3.4}', en: 'Incident on 3 November. One IP tried several passwords and then SUCCEEDED in logging in.\nThe flag is FLAG{ip_address} of that attacker. Example: FLAG{1.2.3.4}' }
+  },
+  flag: 'FLAG{198.51.100.23}'
+},
+{ // 6
+  fs: {
+    'target.txt': { fr: 'Cible autorisée (lab) : 10.0.0.42\nScanne-la, explore son site web, trouve le service caché.', en: 'Authorised target (lab): 10.0.0.42\nScan it, explore its website, find the hidden service.' }
+  },
+  flag: 'FLAG{enumeration_is_key}'
+},
+{ // 7
+  fs: {
+    'hash.txt': 'admin:1d648a6143b2da5c753d3eb2b0f1690f   (md5)',
+    'wordlists/common.txt': 'password\n123456\nqwerty\nadmin\nletmein\nwelcome\nsunshine\nfootball\niloveyou\nazerty',
+    'wordlists/orbitex.txt': 'orbitex\norbitex1998\norbitex2019\nlyon69\nlogistique\ntruckfleet\nwarehouse42\nsupport2025',
+    'memo.txt': { fr: 'La fuite vient d’Orbitex, une société de logistique (fictive). Les employés utilisent souvent un mot lié à leur entreprise. Outil : hashcat <fichier_hash> <wordlist>\nLe flag est FLAG{mot_de_passe_trouvé}', en: 'The leak comes from Orbitex, a (fictional) logistics company. Employees often use a word linked to their company. Tool: hashcat <hash_file> <wordlist>\nThe flag is FLAG{cracked_password}' }
+  },
+  flag: 'FLAG{orbitex2019}'
+},
+{ // 8
+  fs: {
+    'callflow.cfg': CALLFLOW,
+    'ticket.txt': { fr: 'Ticket #4471 : « J’ai appelé le support mardi à 12h45, personne n’a décroché. Qu’est-ce que j’ai entendu ? »\nLe flag est FLAG{nom_de_l_étape} (ex. FLAG{voicemail_900}).', en: 'Ticket #4471: "I called support on Tuesday at 12:45 and nobody picked up. What did I hear?"\nThe flag is FLAG{step_name} (e.g. FLAG{voicemail_900}).' }
+  },
+  flag: 'FLAG{closed_msg}'
+},
+{ // 9
+  fs: {
+    'final.enc': 'U1lOVHt5bmxyZWZfYmFfeW5scmVmX2puZmZ2en0=',
+    'layers.txt': { fr: 'Dernière épreuve. Le fichier a été encodé en deux couches :\n  1) ROT13   2) puis Base64\nDéfais-les dans le bon ordre. Les commandes acceptent un fichier OU du texte.', en: 'Final challenge. The file was encoded in two layers:\n  1) ROT13   2) then Base64\nUndo them in the right order. Commands accept a file OR raw text.' }
+  },
+  flag: 'FLAG{layers_on_layers_wassim}'
+}
+];
+
+const I18N = {
+fr: {
+title: 'Breach · aventure CTF · Wassim Mzoughi',
+nav: { alternance: 'alternance' },
+h1: 'Breach : 9 niveaux de hacking éthique.',
+intro: 'Un vrai petit CTF dans le navigateur. Explore un serveur fictif avec des commandes Linux, décode, analyse des logs, scanne, casse un hash… Chaque flag validé déverrouille une page du dossier de Wassim.',
+tips: 'Astuces : ↑ ↓ pour l’historique · Tab pour compléter · « help » pour la liste des commandes · « hint » si tu bloques (coûte des points).',
+score: 'score', hintsUsed: 'indices', dossierTitle: 'dossier classifié', reset: 'recommencer depuis le début',
+level: (n) => `NIVEAU ${n}/9`, done: 'TERMINÉ',
+locked: 'chiffré', lockedText: '▓▓▓▓▓▓▓ ▓▓▓▓ ▓▓▓▓▓▓',
+boot: ['Connexion à breach.wassim.lab…', 'Authentification invité : OK', 'Tape « help » pour commencer, ou « mission » pour relire l’objectif.'],
+missions: [
+  ['Premier contact', 'Liste les fichiers (ls), lis le README (cat readme.txt) et valide ton premier flag avec submit.'],
+  ['Fichiers fantômes', 'L’admin a caché une sauvegarde. Les fichiers cachés n’apparaissent qu’avec une option de ls.'],
+  ['Message codé', 'Un message a été intercepté. Ce n’est pas du chiffrement, juste un encodage très courant.'],
+  ['Ave César', 'Encore un message, cette fois avec un décalage de lettres. Trouve l’outil qui le remet à l’endroit.'],
+  ['Analyse de logs', 'Quelqu’un est entré sur srv-01. Fouille logs/auth.log : grep est ton ami. Une seule IP a échoué PUIS réussi.'],
+  ['Reconnaissance', 'Cible : 10.0.0.42. nmap pour les ports, curl pour le web, nc pour parler à un service. Lis tout, même robots.txt.'],
+  ['Mot de passe faible', 'Un hash MD5 a fuité. Teste les wordlists avec hashcat. La bonne liste est celle de l’entreprise visée (lis memo.txt).'],
+  ['Le standard', 'Lis d’abord ticket.txt : il dit QUAND l’appelant a appelé. Compare avec les horaires de callflow.cfg et déduis ce qu’il a entendu.'],
+  ['Couches sur couches', 'Dernier coffre : deux encodages empilés. Défais-les dans l’ordre inverse.']
+],
+hints: [
+  ['Tape : ls', 'Puis : cat readme.txt', 'Enfin : submit FLAG{hello_world}'],
+  ['Essaie ls -a', 'Le fichier s’appelle .backup', 'cat .backup'],
+  ['C’est du Base64.', 'Commande : base64 -d message.b64', 'Copie le résultat dans submit.'],
+  ['C’est du ROT13.', 'Commande : rot13 intercepted.txt', 'Le flag est en majuscules/minuscules exactes.'],
+  ['grep Accepted logs/auth.log', 'Compare avec : grep Failed logs/auth.log', 'L’IP qui a des Failed puis un Accepted pour root : 198.51.…'],
+  ['nmap 10.0.0.42', 'curl http://10.0.0.42/robots.txt', 'nc 10.0.0.42 2323 <PIN trouvé dans robots.txt>'],
+  ['hashcat hash.txt wordlists/common.txt échoue…', 'Essaie wordlists/orbitex.txt', 'submit FLAG{<mot trouvé>}'],
+  ['cat ticket.txt : l’appel a eu lieu à 12h45. Est-ce dans les horaires ?', 'Pause de 12:30 à 13:30 → hors horaires.', 'Section [out_of_hours], step1.'],
+  ['Inverse : Base64 d’abord, puis ROT13.', 'base64 -d final.enc', 'rot13 <le texte obtenu>']
+],
+rewards: [
+  ['Identité', 'Wassim Mzoughi. Étudiant en BUT Réseaux & Télécommunications à l’IUT Nord Franche-Comté (Montbéliard), en alternance.'],
+  ['Formation', 'Bac général spécialités NSI & Maths, puis BUT R&T : réseaux, systèmes, télécoms, programmation et sécurité.'],
+  ['Compétition', '1er au CTF universitaire du BUT R&T de Montbéliard (18 février 2025) : reverse engineering, pentest, crypto, stéganographie.'],
+  ['Alternance', 'Apprenti technicien informatique au service informatique d’une grande structure, depuis septembre 2025 : support, administration et projets réseau.'],
+  ['Sécurité', 'Pentest avec Nmap, Nessus, Metasploit, Wireshark, Hydra, Hashcat, Ettercap, Nikto. Formation ANSSI SecNumacadémie.'],
+  ['Réseaux', 'Formation Cisco CCNAv7 (Introduction to Cybersecurity, Network Technician Career Path). Services DHCP, FTP, NFS, SMB, Apache.'],
+  ['Automatisation', 'Script PowerShell + Active Directory qui prévient les utilisateurs avant l’expiration de leur mot de passe (CSV d’historique, contournement SMTP).'],
+  ['Migration téléphonique', 'Plus de 250 schémas de plans d’appel pour plus de 600 lignes, pour préparer la migration d’un système téléphonique vers une nouvelle plateforme.'],
+  ['Contact', 'Tu as tout débloqué, bravo ! Je veux évoluer en réseau, administration système et cybersécurité. Écris-moi : wassimmzoughi42@gmail.com · github.com/opanado']
+],
+m: {
+  help: 'Commandes disponibles :\n  ls [-a] [dossier]     lister les fichiers\n  cd <dossier>          changer de dossier (cd .. pour remonter)\n  cat <fichier>         afficher un fichier\n  grep <motif> <fichier> chercher des lignes\n  base64 -d <fichier|texte>  décoder du Base64\n  rot13 <fichier|texte> appliquer ROT13\n  nmap <ip>             scanner des ports\n  curl <url>            requête HTTP\n  nc <ip> <port> [arg]  parler à un service\n  hashcat <hash> <wordlist>  casser un hash\n  submit <FLAG{...}>    valider un flag\n  mission · hint · dossier · score · whoami · clear',
+  notFound: (c) => `${c} : commande introuvable. Tape « help ».`,
+  noFile: (f) => `${f} : aucun fichier ou dossier de ce nom`,
+  isDir: (f) => `${f} : est un dossier`,
+  usage: (u) => `usage : ${u}`,
+  correct: 'ACCÈS ACCORDÉ ✓ flag valide.',
+  wrong: 'ACCÈS REFUSÉ ✗ ce n’est pas le bon flag.',
+  unlocked: (t) => `Dossier déverrouillé : « ${t} »`,
+  next: (n) => `>>> Niveau ${n} chargé. Tape « mission » ou « ls ».`,
+  win: (s, t) => `*** BRAVO, tous les niveaux sont terminés ! Score : ${s} · temps : ${t} ***\nLe dossier complet est dans la colonne de droite.`,
+  hint: (n, h) => `Indice ${n}/3 (−25 pts) : ${h}`,
+  noHint: 'Plus d’indice pour ce niveau. Tu y es presque !',
+  allDone: 'Tous les niveaux sont terminés. Tape « reset » pour rejouer.',
+  noMatch: '(aucune ligne trouvée)',
+  hostDown: (h) => `${h} : hôte injoignable (hors périmètre du lab)`,
+  refused: 'Connexion refusée.',
+  hcFail: 'Status: Exhausted — aucun mot de la liste ne correspond.',
+  hcOk: (w) => `Status: Cracked\n1d648a6143b2da5c753d3eb2b0f1690f:${w}`,
+  pinAsk: 'Service de maintenance v0.3 — PIN requis. Usage : nc 10.0.0.42 2323 <PIN>',
+  pinBad: 'PIN incorrect. Connexion fermée.',
+  pinOk: 'PIN accepté. Bienvenue technicien.\nFLAG{enumeration_is_key}',
+  b64bad: 'base64 : entrée invalide',
+  whoami: 'guest — mais à la fin de ce jeu, tu sauras qui est Wassim.',
+  resetDone: 'Progression effacée. On recommence !'
+}
+},
+en: {
+title: 'Breach · CTF adventure · Wassim Mzoughi',
+nav: { alternance: 'apprenticeship' },
+h1: 'Breach: 9 levels of ethical hacking.',
+intro: 'A real little CTF in your browser. Explore a fake server with Linux commands, decode, analyse logs, scan, crack a hash… Every flag you submit unlocks a page of Wassim’s file.',
+tips: 'Tips: ↑ ↓ for history · Tab to autocomplete · "help" for the command list · "hint" if you’re stuck (costs points).',
+score: 'score', hintsUsed: 'hints', dossierTitle: 'classified file', reset: 'restart from the beginning',
+level: (n) => `LEVEL ${n}/9`, done: 'COMPLETE',
+locked: 'encrypted', lockedText: '▓▓▓▓▓▓▓ ▓▓▓▓ ▓▓▓▓▓▓',
+boot: ['Connecting to breach.wassim.lab…', 'Guest authentication: OK', 'Type "help" to start, or "mission" to re-read the objective.'],
+missions: [
+  ['First contact', 'List the files (ls), read the README (cat readme.txt) and submit your first flag with submit.'],
+  ['Ghost files', 'The admin hid a backup. Hidden files only show up with an ls option.'],
+  ['Coded message', 'A message was intercepted. It’s not encryption, just a very common encoding.'],
+  ['Hail Caesar', 'Another message, this time with shifted letters. Find the tool that turns it back.'],
+  ['Log analysis', 'Someone got into srv-01. Dig through logs/auth.log: grep is your friend. Only one IP failed and THEN succeeded.'],
+  ['Recon', 'Target: 10.0.0.42. nmap for ports, curl for the web, nc to talk to a service. Read everything, even robots.txt.'],
+  ['Weak password', 'An MD5 hash leaked. Try the wordlists with hashcat. The right list is the one for the target company (read memo.txt).'],
+  ['The switchboard', 'Read ticket.txt first: it says WHEN the caller rang. Compare it with the schedule in callflow.cfg and work out what they heard.'],
+  ['Layers on layers', 'Final vault: two stacked encodings. Undo them in reverse order.']
+],
+hints: [
+  ['Type: ls', 'Then: cat readme.txt', 'Finally: submit FLAG{hello_world}'],
+  ['Try ls -a', 'The file is called .backup', 'cat .backup'],
+  ['It’s Base64.', 'Command: base64 -d message.b64', 'Copy the result into submit.'],
+  ['It’s ROT13.', 'Command: rot13 intercepted.txt', 'The flag is case-sensitive.'],
+  ['grep Accepted logs/auth.log', 'Compare with: grep Failed logs/auth.log', 'The IP with Failed then Accepted for root: 198.51.…'],
+  ['nmap 10.0.0.42', 'curl http://10.0.0.42/robots.txt', 'nc 10.0.0.42 2323 <PIN from robots.txt>'],
+  ['hashcat hash.txt wordlists/common.txt fails…', 'Try wordlists/orbitex.txt', 'submit FLAG{<cracked word>}'],
+  ['cat ticket.txt: the call was at 12:45. Is that inside opening hours?', 'Lunch break 12:30–13:30 → out of hours.', 'Section [out_of_hours], step1.'],
+  ['Reverse: Base64 first, then ROT13.', 'base64 -d final.enc', 'rot13 <the text you got>']
+],
+rewards: [
+  ['Identity', 'Wassim Mzoughi. BUT Networks & Telecommunications student at IUT Nord Franche-Comté (Montbéliard), on a work-study programme.'],
+  ['Education', 'General baccalauréat in Computer Science (NSI) & Maths, then BUT R&T: networks, systems, telecoms, programming and security.'],
+  ['Competition', '1st place at the BUT R&T Montbéliard university CTF (18 Feb 2025): reverse engineering, pentest, crypto, steganography.'],
+  ['Apprenticeship', 'Apprentice IT technician in the IT department of a large organisation since September 2025: support, administration and network projects.'],
+  ['Security', 'Pentesting with Nmap, Nessus, Metasploit, Wireshark, Hydra, Hashcat, Ettercap, Nikto. ANSSI SecNumacadémie training.'],
+  ['Networking', 'Cisco CCNAv7 training (Introduction to Cybersecurity, Network Technician Career Path). DHCP, FTP, NFS, SMB, Apache services.'],
+  ['Automation', 'PowerShell + Active Directory script that warns users before their password expires (CSV history, SMTP workaround).'],
+  ['Phone migration', '250+ call-flow diagrams covering 600+ lines to prepare the move of a phone system to a new platform.'],
+  ['Contact', 'You unlocked everything, well done! I want to grow in networking, system administration and cybersecurity. Write to me: wassimmzoughi42@gmail.com · github.com/opanado']
+],
+m: {
+  help: 'Available commands:\n  ls [-a] [dir]         list files\n  cd <dir>              change directory (cd .. to go up)\n  cat <file>            print a file\n  grep <pattern> <file> search lines\n  base64 -d <file|text> decode Base64\n  rot13 <file|text>     apply ROT13\n  nmap <ip>             scan ports\n  curl <url>            HTTP request\n  nc <ip> <port> [arg]  talk to a service\n  hashcat <hash> <wordlist>  crack a hash\n  submit <FLAG{...}>    submit a flag\n  mission · hint · dossier · score · whoami · clear',
+  notFound: (c) => `${c}: command not found. Type "help".`,
+  noFile: (f) => `${f}: no such file or directory`,
+  isDir: (f) => `${f}: is a directory`,
+  usage: (u) => `usage: ${u}`,
+  correct: 'ACCESS GRANTED ✓ valid flag.',
+  wrong: 'ACCESS DENIED ✗ that’s not the right flag.',
+  unlocked: (t) => `File unlocked: "${t}"`,
+  next: (n) => `>>> Level ${n} loaded. Type "mission" or "ls".`,
+  win: (s, t) => `*** WELL DONE, every level is complete! Score: ${s} · time: ${t} ***\nThe full file is in the right-hand column.`,
+  hint: (n, h) => `Hint ${n}/3 (−25 pts): ${h}`,
+  noHint: 'No more hints for this level. You’re nearly there!',
+  allDone: 'All levels complete. Type "reset" to play again.',
+  noMatch: '(no matching lines)',
+  hostDown: (h) => `${h}: host unreachable (outside the lab scope)`,
+  refused: 'Connection refused.',
+  hcFail: 'Status: Exhausted — no word in the list matches.',
+  hcOk: (w) => `Status: Cracked\n1d648a6143b2da5c753d3eb2b0f1690f:${w}`,
+  pinAsk: 'Maintenance service v0.3 — PIN required. Usage: nc 10.0.0.42 2323 <PIN>',
+  pinBad: 'Wrong PIN. Connection closed.',
+  pinOk: 'PIN accepted. Welcome, technician.\nFLAG{enumeration_is_key}',
+  b64bad: 'base64: invalid input',
+  whoami: 'guest — but by the end of this game, you’ll know who Wassim is.',
+  resetDone: 'Progress erased. Starting over!'
+}
+}
+};
+
+// ======================= state =======================
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('br.' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('br.' + k, JSON.stringify(v)); } catch (e) {} }
+};
+let S = store.get('state', null) || { level: 0, solved: [], hints: [0,0,0,0,0,0,0,0,0], score: 0, time: 0 };
+let T = I18N.fr, cwd = '', history = [], hIdx = 0, booted = false, justUnlocked = -1;
+const save = () => store.set('state', S);
+const $ = id => document.getElementById(id);
+const out = $('out');
+
+function print(text, cls) {
+  const div = document.createElement('div');
+  if (cls) div.className = cls;
+  div.textContent = text;
+  out.appendChild(div);
+  out.scrollTop = out.scrollHeight;
+}
+function printCmd(c) {
+  const div = document.createElement('div'); div.className = 'cmd';
+  const b = document.createElement('b'); b.textContent = ps1() + ' ';
+  div.appendChild(b); div.appendChild(document.createTextNode(c));
+  out.appendChild(div);
+}
+const ps1 = () => `guest@breach:~${cwd ? '/' + cwd : ''}$`;
+const fmtTime = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+const finished = () => S.level >= LEVELS.length;
+
+// ---------- filesystem ----------
+const lvl = () => LEVELS[Math.min(S.level, LEVELS.length - 1)];
+const fileText = v => typeof v === 'string' ? v : v[document.documentElement.lang] || v.en;
+function resolve(p) {
+  if (!p) return cwd;
+  let parts = (p.startsWith('/') || p.startsWith('~') ? [] : cwd ? cwd.split('/') : []);
+  for (const seg of p.replace(/^[~/]+/, '').split('/')) {
+    if (!seg || seg === '.') continue;
+    if (seg === '..') parts.pop(); else parts.push(seg);
+  }
+  return parts.join('/');
+}
+function isDir(path) { if (path === '') return true; return Object.keys(lvl().fs).some(k => k.startsWith(path + '/')); }
+function readFile(path) { const v = lvl().fs[path]; return v === undefined ? null : fileText(v); }
+function listDir(path, all) {
+  const pre = path ? path + '/' : '', names = new Set();
+  for (const k of Object.keys(lvl().fs)) if (k.startsWith(pre)) {
+    const rest = k.slice(pre.length), name = rest.split('/')[0] + (rest.includes('/') ? '/' : '');
+    if (all || !name.startsWith('.')) names.add(name);
+  }
+  return [...names].sort();
+}
+// input that may be a file path or raw text
+function fileOrText(arg) { const f = readFile(resolve(arg)); return f !== null ? f : arg; }
+
+const rot13 = s => s.replace(/[a-z]/gi, c => String.fromCharCode((c <= 'Z' ? 65 : 97) + ((c.toLowerCase().charCodeAt(0) - 97 + 13) % 26)));
+
+// ---------- commands ----------
+const CMDS = {
+  help: () => print(T.m.help, 'dim'),
+  clear: () => { out.innerHTML = ''; },
+  whoami: () => print(T.m.whoami),
+  pwd: () => print('/home/guest' + (cwd ? '/' + cwd : '')),
+  mission: () => showMission(true),
+  score: () => print(`score: ${S.score} · ${S.solved.length}/9 · ${fmtTime(S.time)}`),
+  ls: (a) => {
+    const all = a.includes('-a') || a.includes('-la') || a.includes('-al');
+    const target = resolve(a.filter(x => !x.startsWith('-'))[0] || '');
+    if (!isDir(target)) { if (readFile(target) !== null) return print(target.split('/').pop()); return print(T.m.noFile(a.filter(x => !x.startsWith('-'))[0]), 'err'); }
+    const items = listDir(target, all);
+    print((all ? ['./', '../'] : []).concat(items).join('   ') || '');
+  },
+  cd: (a) => {
+    const p = resolve(a[0] || '~');
+    if (!a[0] || a[0] === '~') { cwd = ''; return; }
+    if (!isDir(p)) return print(T.m.noFile(a[0]), 'err');
+    cwd = p;
+  },
+  cat: (a) => {
+    if (!a[0]) return print(T.m.usage('cat <file>'), 'err');
+    for (const f of a) {
+      const p = resolve(f);
+      if (isDir(p)) { print(T.m.isDir(f), 'err'); continue; }
+      const t = readFile(p); t === null ? print(T.m.noFile(f), 'err') : print(t);
+    }
+  },
+  grep: (a) => {
+    const flags = a.filter(x => x.startsWith('-')), rest = a.filter(x => !x.startsWith('-'));
+    if (rest.length < 2) return print(T.m.usage('grep [-i] [-c] <pattern> <file>'), 'err');
+    const t = readFile(resolve(rest[1])); if (t === null) return print(T.m.noFile(rest[1]), 'err');
+    const ci = flags.includes('-i'), pat = ci ? rest[0].toLowerCase() : rest[0];
+    const lines = t.split('\n').filter(l => (ci ? l.toLowerCase() : l).includes(pat));
+    if (flags.includes('-c')) return print(String(lines.length));
+    print(lines.length ? lines.join('\n') : T.m.noMatch, lines.length ? '' : 'dim');
+  },
+  base64: (a) => {
+    const arg = a.filter(x => x !== '-d' && x !== '--decode').join(' ');
+    if (!a.includes('-d') && !a.includes('--decode')) { try { return print(btoa(unescape(encodeURIComponent(fileOrText(arg))))); } catch (e) { return print(T.m.b64bad, 'err'); } }
+    if (!arg) return print(T.m.usage('base64 -d <file|text>'), 'err');
+    try { print(decodeURIComponent(escape(atob(fileOrText(arg).trim())))); } catch (e) { print(T.m.b64bad, 'err'); }
+  },
+  rot13: (a) => { if (!a.length) return print(T.m.usage('rot13 <file|text>'), 'err'); print(rot13(fileOrText(a.join(' ')))); },
+  nmap: (a) => {
+    const h = a.filter(x => !x.startsWith('-'))[0];
+    if (!h) return print(T.m.usage('nmap <ip>'), 'err');
+    if (h !== '10.0.0.42') return print(T.m.hostDown(h), 'err');
+    print('Starting Nmap 7.94 ( https://nmap.org )\nNmap scan report for 10.0.0.42\nPORT     STATE  SERVICE\n22/tcp   open   ssh\n80/tcp   open   http\n443/tcp  closed https\n2323/tcp open   unknown\n\nNmap done: 1 IP address (1 host up) scanned');
+  },
+  curl: (a) => {
+    const u = (a.filter(x => !x.startsWith('-'))[0] || '').replace(/^https?:\/\//, '').replace(/\/$/, '');
+    if (!u) return print(T.m.usage('curl <url>'), 'err');
+    const [host, ...path] = u.split('/'); const p = '/' + path.join('/');
+    if (host !== '10.0.0.42') return print(T.m.hostDown(host), 'err');
+    if (p === '/') return print('<html><head><title>Intranet</title></head>\n<body><h1>Intranet - maintenance</h1>\n<!-- TODO: ne pas indexer les pages techniques / do not index technical pages -->\n</body></html>');
+    if (p === '/robots.txt') return print('User-agent: *\nDisallow: /admin\nDisallow: /maintenance-pin-4719');
+    if (p === '/admin') return print('403 Forbidden', 'err');
+    if (p === '/maintenance-pin-4719') return print('PIN = 4719  (port 2323)');
+    print('404 Not Found', 'err');
+  },
+  nc: (a) => {
+    if (a.length < 2) return print(T.m.usage('nc <ip> <port> [arg]'), 'err');
+    if (a[0] !== '10.0.0.42') return print(T.m.hostDown(a[0]), 'err');
+    if (a[1] === '22') return print('SSH-2.0-OpenSSH_9.6');
+    if (a[1] === '80') return print('HTTP/1.1 400 Bad Request — try curl');
+    if (a[1] !== '2323') return print(T.m.refused, 'err');
+    if (!a[2]) return print(T.m.pinAsk, 'warn');
+    a[2] === '4719' ? print(T.m.pinOk, 'ok') : print(T.m.pinBad, 'err');
+  },
+  hashcat: (a) => {
+    const rest = a.filter(x => !x.startsWith('-'));
+    if (rest.length < 2) return print(T.m.usage('hashcat <hash_file> <wordlist>'), 'err');
+    const h = readFile(resolve(rest[0])), w = readFile(resolve(rest[1]));
+    if (h === null) return print(T.m.noFile(rest[0]), 'err');
+    if (w === null) return print(T.m.noFile(rest[1]), 'err');
+    const words = w.split('\n');
+    print(`hashcat (v6.2.6) starting…\nHash.Mode: 0 (MD5)\nDictionary: ${words.length} words`, 'dim');
+    if (h.includes('1d648a6143b2da5c753d3eb2b0f1690f') && words.includes('orbitex2019')) print(T.m.hcOk('orbitex2019'), 'ok');
+    else print(T.m.hcFail, 'err');
+  },
+  hint: () => {
+    if (finished()) return print(T.m.allDone, 'ok');
+    const n = S.hints[S.level]; if (n >= 3) return print(T.m.noHint, 'warn');
+    S.hints[S.level]++; save(); renderSide();
+    print(T.m.hint(n + 1, T.hints[S.level][n]), 'warn');
+  },
+  dossier: () => {
+    if (!S.solved.length) return print(T.lockedText, 'dim');
+    S.solved.forEach(i => print(`[${String(i + 1).padStart(2, '0')}] ${T.rewards[i][0]} — ${T.rewards[i][1]}`, 'sys'));
+  },
+  reset: () => { S = { level: 0, solved: [], hints: [0,0,0,0,0,0,0,0,0], score: 0, time: 0 }; cwd = ''; save(); out.innerHTML = ''; print(T.m.resetDone, 'ok'); renderSide(); showMission(true); },
+  submit: (a) => {
+    if (finished()) return print(T.m.allDone, 'ok');
+    const f = a.join('').trim();
+    if (!f) return print(T.m.usage('submit FLAG{...}'), 'err');
+    if (f !== LEVELS[S.level].flag) return print(T.m.wrong, 'err');
+    const i = S.level;
+    S.score += Math.max(25, 100 - 25 * S.hints[i]);
+    S.solved.push(i); S.level++; cwd = ''; justUnlocked = i; save();
+    print(T.m.correct, 'ok');
+    print(T.m.unlocked(T.rewards[i][0]) + '\n' + T.rewards[i][1], 'sys');
+    renderSide();
+    if (finished()) print(T.m.win(S.score, fmtTime(S.time)), 'ok');
+    else { print(T.m.next(S.level + 1), 'dim'); showMission(false); }
+  }
+};
+CMDS.dir = CMDS.ls; CMDS.type = CMDS.cat; CMDS.cls = CMDS.clear; CMDS.flag = CMDS.submit;
+
+function run(line) {
+  const raw = line.trim(); if (!raw) return;
+  printCmd(raw); history.push(raw); hIdx = history.length;
+  const [cmd, ...args] = raw.split(/\s+/);
+  const fn = CMDS[cmd.toLowerCase()];
+  fn ? fn(args) : print(T.m.notFound(cmd), 'err');
+  $('ps1').textContent = ps1(); $('termTitle').textContent = 'guest@breach: ~' + (cwd ? '/' + cwd : '');
+}
+
+// ---------- sidebar ----------
+function showMission(printIt) {
+  const done = finished(), i = Math.min(S.level, 8);
+  $('mLvl').textContent = done ? T.done : T.level(i + 1);
+  $('mTitle').textContent = done ? T.rewards[8][0] : T.missions[i][0];
+  $('mText').textContent = done ? T.m.allDone : T.missions[i][1];
+  if (printIt && !done) print(`[${T.level(i + 1)}] ${T.missions[i][0]}\n${T.missions[i][1]}`, 'sys');
+}
+function renderSide() {
+  $('score').textContent = S.score;
+  $('hints').textContent = S.hints.reduce((a, b) => a + b, 0);
+  $('timer').textContent = fmtTime(S.time);
+  $('pips').innerHTML = LEVELS.map((_, i) => `<i class="${S.solved.includes(i) ? 'on' : i === S.level ? 'cur' : ''}"></i>`).join('');
+  $('dossier').innerHTML = LEVELS.map((_, i) => {
+    const on = S.solved.includes(i), [h, p] = T.rewards[i];
+    return `<li class="${on ? 'on' : 'lock'} ${i === justUnlocked ? 'new' : ''}"><div class="t"><span>FILE_${String(i + 1).padStart(2, '0')}</span><span>${on ? '✓' : esc(T.locked)}</span></div>
+<h4>${on ? esc(h) : '▓▓▓▓▓▓▓'}</h4><p>${on ? esc(p) : esc(T.lockedText)}</p></li>`;
+  }).join('');
+  showMission(false);
+}
+function renderQuick() {
+  $('quick').innerHTML = '';
+  ['help', 'ls -a', 'mission', 'hint'].forEach(c => {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = c;
+    b.addEventListener('click', () => { run(c); $('cmd').focus(); });
+    $('quick').appendChild(b);
+  });
+}
+
+// ---------- input ----------
+$('form').addEventListener('submit', e => { e.preventDefault(); const v = $('cmd').value; $('cmd').value = ''; run(v); });
+$('cmd').addEventListener('keydown', e => {
+  if (e.key === 'ArrowUp') { e.preventDefault(); if (hIdx > 0) $('cmd').value = history[--hIdx]; }
+  else if (e.key === 'ArrowDown') { e.preventDefault(); hIdx = Math.min(history.length, hIdx + 1); $('cmd').value = history[hIdx] || ''; }
+  else if (e.key === 'Tab') {
+    e.preventDefault();
+    const v = $('cmd').value, parts = v.split(' '), last = parts.pop();
+    const dirPart = last.includes('/') ? last.slice(0, last.lastIndexOf('/') + 1) : '';
+    const base = resolve(dirPart.replace(/\/$/, ''));
+    const pool = parts.length ? listDir(base, true).map(n => dirPart + n) : Object.keys(CMDS);
+    const m = pool.filter(n => n.startsWith(last));
+    if (m.length === 1) $('cmd').value = [...parts, m[0]].join(' ') + (m[0].endsWith('/') ? '' : ' ');
+    else if (m.length > 1) print(m.join('   '), 'dim');
+  }
+});
+$('out').addEventListener('click', () => { if (!window.getSelection().toString()) $('cmd').focus(); });
+$('resetBtn').addEventListener('click', () => CMDS.reset());
+
+setInterval(() => { if (!finished() && !document.hidden) { S.time++; $('timer').textContent = fmtTime(S.time); if (S.time % 5 === 0) save(); } }, 1000);
+
+initI18n(I18N, tr => {
+  T = tr; renderSide(); renderQuick();
+  if (!booted) { booted = true; T.boot.forEach(l => print(l, 'dim')); showMission(true); }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wassim Mzoughi · Réseaux & Cybersécurité</title>
+<meta name="description" content="Portfolio de Wassim Mzoughi, apprenti technicien informatique et étudiant en BUT Réseaux & Télécommunications.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%230E0F11%27/%3E%3Ctext x=%274%27 y=%2722%27 font-family=%27monospace%27 font-size=%2716%27 font-weight=%27700%27 fill=%27%23C6F36B%27%3E~w%3C/text%3E%3C/svg%3E">
+<meta name="theme-color" content="#0E0F11">
+<meta property="og:title" content="Wassim Mzoughi · Réseaux & Cybersécurité">
+<meta property="og:description" content="Étudiant en BUT3 R&T parcours Cybersécurité et apprenti technicien informatique : infrastructures, Active Directory, PKI, pare-feu, CTF.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="motion.css">
+<script src="motion.js"></script>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+<a href="index.html#top">~/wassim<span class="acc">_</span></a>
+<div class="right">
+<nav aria-label="Menu">
+<a href="breach.html" data-i18n="nav.game"></a>
+<a href="alternance.html" data-i18n="nav.alternance"></a>
+<a href="sae501.html">sae 501</a>
+<a href="#projects" data-i18n="nav.projects"></a>
+<a href="#skills" data-i18n="nav.skills"></a>
+<a href="#experience" data-i18n="nav.experience"></a>
+<a href="#contact" class="hl">contact</a>
+</nav>
+<div class="lang" role="group" aria-label="Langue / Language">
+<button type="button" data-lang="fr" aria-pressed="true">FR</button>
+<button type="button" data-lang="en" aria-pressed="false">EN</button>
+</div>
+</div>
+</header>
+
+<main>
+<div class="hero" id="top">
+<span class="prompt">$ whoami</span>
+<h1 data-i18n="h1"></h1>
+<p class="lead" data-i18n="intro"></p>
+<div class="btns">
+<a class="btn primary" href="alternance.html" data-i18n="ctaAlternance"></a>
+<a class="btn" href="#projects" data-i18n="ctaProjects"></a>
+</div>
+</div>
+
+<div class="highlights">
+<a class="feature flagship" href="sae501.html">
+<div><strong data-i18n="saeTitle"></strong><span data-i18n="saeText"></span></div>
+<span class="go" data-i18n="saeGo"></span>
+</a>
+<a class="feature" href="alternance.html">
+<div><strong data-i18n="altTitle"></strong><span data-i18n="altWhere"></span></div>
+<span class="go" data-i18n="altGo"></span>
+</a>
+<div class="ctf">
+<div class="l">
+<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#C6F36B" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>
+<div><strong data-i18n="ctfTitle"></strong><span data-i18n="ctfWhere"></span></div>
+</div>
+<span class="topics" data-i18n="ctfTopics"></span>
+</div>
+<a class="feature" href="breach.html">
+<div><strong data-i18n="breachTitle"></strong><span data-i18n="breachText"></span></div>
+<span class="go" data-i18n="breachGo"></span>
+</a>
+<a class="feature" href="game.html">
+<div><strong data-i18n="gameTitle"></strong><span data-i18n="gameText"></span></div>
+<span class="go" data-i18n="gameGo"></span>
+</a>
+</div>
+
+<section id="projects"><h2>// <span data-i18n="h.projects"></span></h2><div class="grid" id="projects-list"></div></section>
+<section id="skills"><h2>// <span data-i18n="h.skills"></span></h2><div class="skills" id="skills-list"></div></section>
+<section id="experience" class="two">
+<div><h2>// <span data-i18n="h.experience"></span></h2><div id="jobs-list"></div></div>
+<div><h2>// <span data-i18n="h.education"></span></h2><div id="school-list"></div></div>
+</section>
+<section id="certs" class="two">
+<div><h2>// <span data-i18n="h.certs"></span></h2><ul class="checks" id="certs-list"></ul></div>
+<div><h2>// <span data-i18n="h.langs"></span></h2><div id="langs-list"></div></div>
+</section>
+</main>
+
+<footer id="contact">
+<div><h2 data-i18n="contactTitle"></h2><span class="mail">wassimmzoughi42@gmail.com</span></div>
+<div class="btns">
+<a class="btn primary" href="mailto:wassimmzoughi42@gmail.com" data-i18n="ctaContact"></a>
+<a class="btn" href="https://github.com/opanado" target="_blank" rel="noopener">GitHub</a>
+</div>
+</footer>
+<p class="copy">© <span id="year"></span> Wassim Mzoughi</p>
+</div>
+
+<script src="i18n.js"></script>
+<script>
+const I18N = {
+fr: {
+title: 'Wassim Mzoughi · Réseaux & Cybersécurité',
+nav: { game: 'jeux', alternance: 'alternance', projects: 'projets', skills: 'compétences', experience: 'parcours', certs: 'certifications' },
+h1: 'Wassim Mzoughi, technicien réseaux & systèmes en devenir.',
+intro: 'Étudiant en 3e année de BUT Réseaux & Télécommunications, parcours Cybersécurité, et apprenti technicien informatique au Réseau APA à Mulhouse. Je déploie des infrastructures complètes (Active Directory, PKI, pare-feu, supervision), j’automatise l’administration en PowerShell et je progresse en cybersécurité par les CTF.',
+ctaAlternance: 'Voir mon alternance', ctaProjects: 'Voir les projets', ctaContact: 'Me contacter',
+altTitle: 'Alternance · Réseau APA', altWhere: 'Service informatique, Mulhouse · depuis sept. 2025', altGo: 'migration Wi-Fi en cours · migration téléphonique livrée · PowerShell →',
+ctfTitle: '1er · CTF universitaire', ctfWhere: 'BUT R&T Montbéliard · 18 févr. 2025',
+ctfTopics: 'reverse · pentest · crypto · stégano',
+saeTitle: 'SAÉ 501 · l’infrastructure complète d’une entreprise en 8 jours', saeText: 'Équipe de 4, 3 sites, vrai matériel Cisco. J’ai déployé l’hyperviseur ESXi et une dizaine de serveurs : Active Directory, PKI, messagerie, VPN, pare-feu nftables, supervision Zabbix.', saeGo: '$ cat sae501.md → architecture, mon rôle, pannes résolues',
+breachTitle: 'Breach : l’aventure CTF', breachText: '9 niveaux de hacking éthique dans un terminal : logs, scan, hash… Chaque flag déverrouille mon dossier.', breachGo: '$ ssh guest@breach →',
+gameTitle: 'Firewall : le mini-jeu', gameText: 'Protégez le réseau, collectez des paquets et débloquez 9 flags qui en disent plus sur moi.', gameGo: '$ ./firewall --play →',
+h: { projects: 'projets académiques', skills: 'compétences', experience: 'expériences', education: 'formation', certs: 'certifications & formations', langs: 'langues' },
+shot: 'capture / schéma',
+contactTitle: 'Restons en contact',
+projects: [
+{ title: 'SAÉ 501 · Infrastructure WSL2025', area: 'projet phare', art: 'infra', desc: 'Réseau et services complets d’une entreprise de 120 salariés sur 3 sites, en équipe de 4 et en 8 jours. Mon périmètre : ESXi et tous les serveurs du siège.', tags: ['ESXi','Active Directory','PKI','nftables','OpenVPN','Zabbix'], href: 'sae501.html', more: 'lire l’étude de cas →' },
+{ title: 'Pentesting & analyse d’attaques', area: 'sécurité', art: 'pentest', desc: 'Audit de machines de test : reconnaissance, scan de vulnérabilités, exploitation et cassage de mots de passe. Étude des attaques courantes (MITM, ARP spoofing, brute force, phishing) pour sensibiliser à l’hygiène informatique.', tags: ['Nmap','Nessus','Metasploit','Wireshark','Hydra','Hashcat'] },
+{ title: 'Ce portfolio et ses deux jeux', area: 'web', art: 'web', desc: 'Site bilingue en HTML, CSS et JavaScript sans framework, avec deux jeux jouables : Breach, une aventure CTF dans un terminal, et Firewall, un mini-jeu d’arcade.', tags: ['HTML/CSS','JavaScript','i18n','Accessibilité'], href: 'breach.html', more: 'jouer à Breach →' }
+],
+skills: [
+{ name: 'Réseaux', items: ['Cisco IOS','VLAN · VTP · LACP','HSRP · Rapid-PVST','OSPF · BGP · VRF','NAT/PAT','Wi-Fi 802.1X','Téléphonie d’entreprise'] },
+{ name: 'Systèmes & services', items: ['Windows Server 2025','Active Directory · GPO','Debian','VMware ESXi','DNS · DNSSEC','DHCP failover','Postfix · Dovecot','IIS · RDS','Samba · iSCSI · LVM','GLPI'] },
+{ name: 'Cybersécurité', items: ['PKI · AD CS','nftables','Fail2Ban','OpenVPN','LDAPS','Nmap','Nessus','Metasploit','Wireshark','Hydra','Hashcat'] },
+{ name: 'Automatisation & supervision', items: ['PowerShell','Ansible','Zabbix · SNMP','Python','Bash','Git','JavaScript','SQL'] }
+],
+jobs: [
+{ title: 'Apprenti technicien informatique', org: 'Réseau APA, Mulhouse', date: '2025 – auj.' },
+{ title: 'Job d’été, gestion de services', org: 'SGTI (béton), Tunis', date: '2022' },
+{ title: 'Stage, maintenance de stations de pompage', org: 'Société Allagui de Travaux Agricoles', date: '2020' }
+],
+school: [
+{ title: 'BUT Réseaux & Télécommunications, parcours Cybersécurité (3e année, alternance)', org: 'IUT Nord Franche-Comté, Montbéliard', date: '2023 – auj.' },
+{ title: 'Baccalauréat Général', org: 'Spécialités NSI & Maths', date: '< 2023' }
+],
+certs: ['Formation Cisco CCNAv7','Cisco Introduction to Cybersecurity','Cisco Network Technician Career Path','MOOC SecNumacadémie de l’ANSSI','Certificat Pix','Gestion de crise en entreprise','Formation certifiée aux premiers secours'],
+langs: [['Arabe','avancé'],['Anglais','avancé'],['Français','courant'],['Allemand','débutant']]
+},
+en: {
+title: 'Wassim Mzoughi · Networks & Cybersecurity',
+nav: { game: 'games', alternance: 'apprenticeship', projects: 'projects', skills: 'skills', experience: 'experience', certs: 'certifications' },
+h1: 'Wassim Mzoughi, aspiring network & systems engineer.',
+intro: 'Third-year BUT Networks & Telecommunications student on the Cybersecurity track, and apprentice IT technician at Réseau APA in Mulhouse. I deploy complete infrastructures (Active Directory, PKI, firewall, monitoring), automate admin work in PowerShell and sharpen my security skills through CTFs.',
+ctaAlternance: 'See my apprenticeship', ctaProjects: 'View projects', ctaContact: 'Get in touch',
+altTitle: 'Apprenticeship · Réseau APA', altWhere: 'IT department, Mulhouse · since Sept 2025', altGo: 'Wi-Fi migration now · phone migration delivered · PowerShell →',
+ctfTitle: '1st place · University CTF', ctfWhere: 'BUT R&T Montbéliard · 18 Feb 2025',
+ctfTopics: 'reverse · pentest · crypto · stego',
+saeTitle: 'SAÉ 501 · a whole company’s infrastructure in 8 days', saeText: 'Team of 4, 3 sites, real Cisco hardware. I deployed the ESXi hypervisor and about ten servers: Active Directory, PKI, email, VPN, nftables firewall, Zabbix monitoring.', saeGo: '$ cat sae501.md → architecture, my role, problems solved',
+breachTitle: 'Breach: the CTF adventure', breachText: '9 levels of ethical hacking in a terminal: logs, scans, hashes… Every flag unlocks my file.', breachGo: '$ ssh guest@breach →',
+gameTitle: 'Firewall: the mini-game', gameText: 'Protect the network, collect packets and unlock 9 flags that tell you more about me.', gameGo: '$ ./firewall --play →',
+h: { projects: 'academic projects', skills: 'skills', experience: 'experience', education: 'education', certs: 'certifications & training', langs: 'languages' },
+shot: 'screenshot / diagram',
+contactTitle: 'Let’s keep in touch',
+projects: [
+{ title: 'SAÉ 501 · WSL2025 infrastructure', area: 'flagship', art: 'infra', desc: 'The full network and services of a 120-employee, 3-site company, built by a team of 4 in 8 days. My scope: ESXi and every headquarters server.', tags: ['ESXi','Active Directory','PKI','nftables','OpenVPN','Zabbix'], href: 'sae501.html', more: 'read the case study →' },
+{ title: 'Pentesting & attack analysis', area: 'security', art: 'pentest', desc: 'Audited lab machines: reconnaissance, vulnerability scanning, exploitation and password cracking. Studied common attacks (MITM, ARP spoofing, brute force, phishing) to raise security awareness.', tags: ['Nmap','Nessus','Metasploit','Wireshark','Hydra','Hashcat'] },
+{ title: 'This portfolio and its two games', area: 'web', art: 'web', desc: 'A bilingual site in plain HTML, CSS and JavaScript, with two playable games: Breach, a terminal CTF adventure, and Firewall, an arcade mini-game.', tags: ['HTML/CSS','JavaScript','i18n','Accessibility'], href: 'breach.html', more: 'play Breach →' }
+],
+skills: [
+{ name: 'Networking', items: ['Cisco IOS','VLAN · VTP · LACP','HSRP · Rapid-PVST','OSPF · BGP · VRF','NAT/PAT','Wi-Fi 802.1X','Enterprise telephony'] },
+{ name: 'Systems & services', items: ['Windows Server 2025','Active Directory · GPO','Debian','VMware ESXi','DNS · DNSSEC','DHCP failover','Postfix · Dovecot','IIS · RDS','Samba · iSCSI · LVM','GLPI'] },
+{ name: 'Cybersecurity', items: ['PKI · AD CS','nftables','Fail2Ban','OpenVPN','LDAPS','Nmap','Nessus','Metasploit','Wireshark','Hydra','Hashcat'] },
+{ name: 'Automation & monitoring', items: ['PowerShell','Ansible','Zabbix · SNMP','Python','Bash','Git','JavaScript','SQL'] }
+],
+jobs: [
+{ title: 'Apprentice IT technician', org: 'Réseau APA, Mulhouse', date: '2025 – now' },
+{ title: 'Summer job, service management', org: 'SGTI (concrete), Tunis', date: '2022' },
+{ title: 'Internship, pumping station maintenance', org: 'Société Allagui de Travaux Agricoles', date: '2020' }
+],
+school: [
+{ title: 'BUT Networks & Telecommunications, Cybersecurity track (3rd year, work-study)', org: 'IUT Nord Franche-Comté, Montbéliard', date: '2023 – now' },
+{ title: 'Baccalauréat Général', org: 'Computer Science (NSI) & Maths', date: '< 2023' }
+],
+certs: ['Cisco CCNAv7 training','Cisco Introduction to Cybersecurity','Cisco Network Technician Career Path','ANSSI SecNumacadémie MOOC','Pix certificate','Crisis management in companies','Certified first aid training'],
+langs: [['Arabic','advanced'],['English','advanced'],['French','fluent'],['German','beginner']]
+}
+};
+
+const ART = {
+infra: '<svg viewBox="0 0 300 150" width="100%" height="100%" aria-hidden="true" font-family="JetBrains Mono,monospace" font-size="10"><g fill="none" stroke="#4A4F58" stroke-width="1.2"><path d="M60 40V75H150V95M240 40V75H150"/><path d="M150 115V125"/></g><g fill="#16181C" stroke="#2E3138"><rect x="20" y="20" width="80" height="22" rx="4"/><rect x="200" y="20" width="80" height="22" rx="4"/><rect x="110" y="95" width="80" height="20" rx="4"/></g><g fill="#14170F" stroke="#C6F36B"><rect x="40" y="125" width="60" height="18" rx="4"/><rect x="120" y="125" width="60" height="18" rx="4"/><rect x="200" y="125" width="60" height="18" rx="4"/></g><g fill="#A3A7B0" text-anchor="middle"><text x="60" y="35">INTERNET</text><text x="240" y="35">REMOTE</text><text x="150" y="109">HQ CORE</text></g><g fill="#C6F36B" text-anchor="middle"><text x="70" y="138">AD·PKI</text><text x="150" y="138">MAIL·VPN</text><text x="230" y="138">FW·ZBX</text></g></svg>',
+pentest: '<svg viewBox="0 0 300 150" width="100%" height="100%" aria-hidden="true" font-family="JetBrains Mono,monospace" font-size="10"><g fill="#16181C" stroke="#2E3138"><rect x="20" y="55" width="80" height="40" rx="4"/><rect x="200" y="20" width="80" height="26" rx="4"/><rect x="200" y="62" width="80" height="26" rx="4"/><rect x="200" y="104" width="80" height="26" rx="4"/></g><g stroke="#C6F36B" stroke-dasharray="3 3" fill="none"><path d="M100 75L200 33M100 75H200M100 75L200 117"/></g><g fill="#C6F36B" text-anchor="middle"><text x="60" y="72">KALI</text><text x="60" y="86" fill="#8B909A">attacker</text></g><g fill="#A3A7B0" text-anchor="middle"><text x="240" y="37">:22 ssh</text><text x="240" y="79">:80 http</text><text x="240" y="121">:445 smb</text></g><text x="150" y="20" fill="#8B909A" text-anchor="middle">nmap -sV</text></svg>',
+web: '<svg viewBox="0 0 300 150" width="100%" height="100%" aria-hidden="true" font-family="JetBrains Mono,monospace" font-size="10"><rect x="30" y="15" width="240" height="120" rx="6" fill="#0A0B0D" stroke="#2E3138"/><path d="M30 33H270" stroke="#2E3138"/><g fill="#2E3138"><circle cx="42" cy="24" r="3"/><circle cx="52" cy="24" r="3"/><circle cx="62" cy="24" r="3"/></g><g fill="#A3A7B0"><text x="44" y="54">$ ssh guest@breach</text><text x="44" y="72">[*] level 3/9 · scan</text><text x="44" y="90">$ cat flag.txt</text></g><text x="44" y="108" fill="#C6F36B">FLAG{...}</text><text x="226" y="126" fill="#8B909A">FR/EN</text></svg>'
+};
+const check = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C6F36B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>';
+const items = list => list.map(j => `<div class="item"><div><b>${esc(j.title)}</b><span>${esc(j.org)}</span></div><span class="meta">${esc(j.date)}</span></div>`).join('');
+
+initI18n(I18N, t => {
+document.getElementById('projects-list').innerHTML = t.projects.map(p => {
+const body = `<div class="shot">${p.art ? ART[p.art] : esc(t.shot)}</div>
+<div class="row"><h3>${esc(p.title)}</h3><span class="meta">${esc(p.area)}</span></div>
+<p>${esc(p.desc)}</p><div class="tags">${p.tags.map(x => `<span>${esc(x)}</span>`).join('')}</div>${p.more ? `<span class="more">${esc(p.more)}</span>` : ''}`;
+return p.href ? `<a class="card linked" href="${esc(p.href)}">${body}</a>` : `<article class="card">${body}</article>`;
+}).join('');
+document.getElementById('skills-list').innerHTML = t.skills.map(g => `
+<div class="skill"><h3>${esc(g.name)}</h3><div class="chips">${g.items.map(x => `<span>${esc(x)}</span>`).join('')}</div></div>`).join('');
+document.getElementById('jobs-list').innerHTML = items(t.jobs);
+document.getElementById('school-list').innerHTML = items(t.school);
+document.getElementById('certs-list').innerHTML = t.certs.map(c => `<li>${check}<span>${esc(c)}</span></li>`).join('');
+document.getElementById('langs-list').innerHTML = t.langs.map(([n, l]) => `<div class="lng"><span>${esc(n)}</span><span>${esc(l)}</span></div>`).join('');
+});
+</script>
+</body>
+</html>

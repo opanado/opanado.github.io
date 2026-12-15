@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alternance · Réseau APA · Wassim Mzoughi</title>
+<meta name="description" content="Alternance de Wassim Mzoughi au service informatique du Réseau APA (Mulhouse) : migration téléphonique, automatisation PowerShell, administration système.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%230E0F11%27/%3E%3Ctext x=%274%27 y=%2722%27 font-family=%27monospace%27 font-size=%2716%27 font-weight=%27700%27 fill=%27%23C6F36B%27%3E~w%3C/text%3E%3C/svg%3E">
+<meta name="theme-color" content="#0E0F11">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="motion.css">
+<script src="motion.js"></script>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+<a href="index.html#top">~/wassim<span class="acc">_</span></a>
+<div class="right">
+<nav aria-label="Menu">
+<a href="breach.html" data-i18n="nav.game"></a>
+<a href="alternance.html" aria-current="page" data-i18n="nav.alternance"></a>
+<a href="sae501.html">sae 501</a>
+<a href="index.html#projects" data-i18n="nav.projects"></a>
+<a href="index.html#skills" data-i18n="nav.skills"></a>
+<a href="index.html#experience" data-i18n="nav.experience"></a>
+<a href="#contact" class="hl">contact</a>
+</nav>
+<div class="lang" role="group" aria-label="Langue / Language">
+<button type="button" data-lang="fr" aria-pressed="true">FR</button>
+<button type="button" data-lang="en" aria-pressed="false">EN</button>
+</div>
+</div>
+</header>
+
+<main>
+<div class="hero" id="top" style="padding-top:4rem">
+<a class="back" href="index.html" data-i18n="back"></a>
+<span class="prompt">$ cat alternance.md</span>
+<h1 data-i18n="h1"></h1>
+<div class="kicker">
+<span>Réseau APA · Mulhouse</span>
+<span data-i18n="dept"></span>
+<span data-i18n="period"></span>
+<span>BUT R&amp;T · IUT Nord Franche-Comté</span>
+</div>
+<p class="lead" data-i18n="intro"></p>
+</div>
+
+<div class="stats" id="stats"></div>
+
+<section id="company">
+<h2>// <span data-i18n="h.company"></span></h2>
+<div class="prose"><p data-i18n="company1"></p><p data-i18n="company2"></p></div>
+<div class="tags" id="services" style="margin-top:1rem"></div>
+</section>
+
+<section id="now">
+<h2>// <span data-i18n="h.now"></span></h2>
+<article class="mission" style="border-top:0;padding-top:0">
+<h3 data-i18n="m0.title"></h3>
+<p class="tagline" data-i18n="m0.tag"></p>
+<div class="prose"><p data-i18n="m0.p1"></p></div>
+</article>
+</section>
+
+<section id="missions">
+<h2>// <span data-i18n="h.missions"></span></h2>
+
+<article class="mission">
+<h3 data-i18n="m1.title"></h3>
+<p class="tagline" data-i18n="m1.tag"></p>
+<div class="prose"><p data-i18n="m1.p1"></p><p data-i18n="m1.p2"></p></div>
+<div class="callout"><b data-i18n="m1.qLabel"></b><span data-i18n="m1.q"></span></div>
+<div class="prose"><p data-i18n="m1.p3"></p></div>
+<ol class="steps" id="steps"></ol>
+<div class="cols3" id="checks"></div>
+<div class="callout"><b data-i18n="m1.resultLabel"></b><span data-i18n="m1.result"></span></div>
+</article>
+
+<article class="mission">
+<h3 data-i18n="m2.title"></h3>
+<p class="tagline" data-i18n="m2.tag"></p>
+<div class="prose"><p data-i18n="m2.p1"></p><p data-i18n="m2.p2"></p></div>
+<div class="stats" id="schedule"></div>
+<div class="prose"><p data-i18n="m2.p3"></p></div>
+<pre class="term" aria-label="Exemple de structure du fichier CSV d'historique"><span class="c"># history.csv</span>
+<span class="a">SamAccountName</span>,EmailAddress,Frequency,SentDate
+jdoe,jdoe@example.org,MONTHLY,2026-05-30 11:36:03</pre>
+<div class="callout"><b data-i18n="m2.constraintLabel"></b><span data-i18n="m2.constraint"></span></div>
+<div class="prose"><p data-i18n="m2.status"></p></div>
+</article>
+
+<article class="mission">
+<h3 data-i18n="m3.title"></h3>
+<p class="tagline" data-i18n="m3.tag"></p>
+<div class="tags" id="daily"></div>
+<div class="prose" style="margin-top:1.25rem"><p data-i18n="m3.p1"></p></div>
+</article>
+</section>
+
+<section id="growth">
+<h2>// <span data-i18n="h.growth"></span></h2>
+<div class="cols3" id="growth-list"></div>
+</section>
+
+<section id="school">
+<h2>// <span data-i18n="h.school"></span></h2>
+<div class="prose"><p data-i18n="schoolText"></p></div>
+<div class="tags" id="modules"></div>
+</section>
+
+<section>
+<div class="callout" style="border-color:var(--accent)"><b data-i18n="nextLabel"></b><span data-i18n="next"></span></div>
+</section>
+</main>
+
+<footer id="contact">
+<div><h2 data-i18n="contactTitle"></h2><span class="mail">wassimmzoughi42@gmail.com</span></div>
+<div class="btns">
+<a class="btn primary" href="mailto:wassimmzoughi42@gmail.com" data-i18n="ctaContact"></a>
+<a class="btn" href="https://github.com/opanado" target="_blank" rel="noopener">GitHub</a>
+</div>
+</footer>
+<p class="copy">© <span id="year"></span> Wassim Mzoughi</p>
+</div>
+
+<script src="i18n.js"></script>
+<script>
+const I18N = {
+fr: {
+title: 'Alternance · Réseau APA · Wassim Mzoughi',
+nav: { game: 'jeux', alternance: 'alternance', projects: 'projets', skills: 'compétences', experience: 'parcours' },
+back: '← retour au portfolio',
+h1: 'Apprenti technicien informatique au Réseau APA.',
+dept: 'Service informatique', period: 'Depuis septembre 2025 · 2e année d’alternance',
+intro: 'J’ai rejoint le service informatique du Réseau APA en 2e année de BUT. Ma première année d’alternance a été consacrée à la migration téléphonique de tout le réseau, mon projet de fin d’année. Aujourd’hui, en BUT3, je travaille sur la migration des points d’accès Wi-Fi.',
+stats: [['+600','lignes téléphoniques documentées'],['+250','schémas téléphoniques réalisés'],['juin 2026','migration téléphonique terminée'],['1','script PowerShell d’automatisation']],
+h: { now: 'en ce moment', company: 'l’entreprise', missions: 'missions de 2025-2026', growth: 'ce que j’ai appris', school: 'lien avec la formation' },
+company1: 'Le Réseau APA est un acteur majeur de l’accompagnement des personnes en France. Créé à Mulhouse en 1947 pour aider les personnes âgées et les familles en difficulté après la guerre, il compte aujourd’hui plus de 5 400 salariés et accompagne environ 45 000 bénéficiaires par an.',
+company2: 'Le service informatique assure la stabilité, la sécurité et l’évolution du système d’information : support utilisateurs, administration système, téléphonie, réseaux et automatisation.',
+services: ['Aide à domicile','Soins infirmiers','Résidences & EHPAD','Enfance & parentalité','Téléassistance','Accompagnement social'],
+m0: {
+title: 'Migration des points d’accès Wi-Fi',
+tag: 'BUT3 · 2026-2027 · mission en cours',
+p1: 'Ma mission de cette année porte sur la migration des points d’accès (AP) du réseau. Détails à venir.'
+},
+m1: {
+title: 'Migration téléphonique (projet de fin d’année 2025-2026)',
+tag: 'Cisco + Imagicle → AVM’UP · multi-sites · projet terminé',
+p1: 'L’ancienne infrastructure téléphonique reposait sur une solution Cisco associée à Imagicle, hébergée par un prestataire. Le Réseau APA a migré vers une nouvelle solution proposée par AVM’UP, avec une échéance au 30 juin 2026, avant l’arrêt de l’ancienne solution.',
+p2: 'Chaque ligne avait son propre fonctionnement : horaires d’ouverture, message d’accueil, groupes d’appel, renvois en cas de non-réponse, règles propres à chaque site. Une erreur de compréhension, et c’étaient des appels perdus ou mal redirigés.',
+qLabel: 'problématique',
+q: 'Comment préparer efficacement la migration d’une infrastructure téléphonique multi-sites tout en garantissant la continuité du service pour les utilisateurs ?',
+p3: 'J’ai réalisé plus de 250 schémas téléphoniques couvrant plus de 600 lignes (numéros en 03, 04 et 06), pour différents sites, services et groupes d’utilisateurs. Chaque schéma montre le numéro principal, le message de prédécroché, les horaires, le premier groupe d’appel puis le groupe de secours en cas de non-réponse.',
+steps: ['Identifier le site ou le service','Relever les lignes','Représenter les scénarios d’appel','Vérifier la cohérence','Transmettre au prestataire'],
+checks: [['Numéros','Lignes directes et groupes'],['Horaires','Ouverture et fermeture'],['Renvois','Non-réponse et scénarios']],
+resultLabel: 'résultat',
+result: 'Une configuration complexe transformée en documents clairs et exploitables par le prestataire externe. La migration a été menée à son terme en 2026.'
+},
+m2: {
+title: 'Automatiser les rappels d’expiration de mot de passe',
+tag: 'PowerShell · Active Directory · CSV · mission complémentaire',
+p1: 'Quand un mot de passe expire, l’utilisateur peut être bloqué et doit solliciter le support en urgence. J’ai écrit un script PowerShell qui interroge l’Active Directory pour connaître la date du dernier changement de mot de passe et prévenir chaque utilisateur au bon moment.',
+p2: 'La fréquence des rappels augmente à l’approche de l’expiration :',
+schedule: [['14 mois','rappel mensuel'],['17e mois','rappel hebdomadaire'],['dernière semaine','rappel quotidien']],
+p3: 'Le script tourne chaque jour. Un fichier CSV d’historique enregistre chaque envoi pour éviter qu’un utilisateur reçoive un rappel tous les jours alors qu’il ne doit en recevoir qu’un par mois.',
+constraintLabel: 'contrainte de sécurité',
+constraint: 'Les serveurs Active Directory n’ont pas le droit d’envoyer des mails en SMTP (port 587 bloqué). Le script génère donc des fichiers CSV qui sont ensuite exploités par un autre serveur autorisé à envoyer les mails.',
+status: 'Avant tout déploiement, le script passait par la validation de mon tuteur, car une automatisation a un impact direct sur les utilisateurs.'
+},
+m3: {
+title: 'Administration système au quotidien',
+tag: 'support · Active Directory · postes de travail',
+daily: ['Comptes Active Directory','Groupes & droits','Imprimantes','Préparation de postes','Sessions TSE','Tickets GLPI'],
+p1: 'Ces tâches m’ont appris que chaque action technique a un impact direct sur les utilisateurs : un droit mal attribué ou un groupe incorrect peut bloquer l’activité de tout un service.'
+},
+growth: [
+['Compétences techniques',['Téléphonie d’entreprise','Administration système','PowerShell & CSV']],
+['Méthode de travail',['Rigueur documentaire','Vérification des informations','Gestion d’un grand volume']],
+['Compétences humaines',['Communication','Discipline','Esprit critique']]
+],
+schoolText: 'Les missions sont directement liées aux ressources du BUT : les bases de la téléphonie d’entreprise m’ont servi pour comprendre lignes et groupes d’appel, et les cours d’administration système et d’annuaires se retrouvent dans le travail sur l’Active Directory et le scripting.',
+modules: ['R202 · Administration système & virtualisation','R203 · Bases des services réseaux','R204 · Initiation à la téléphonie d’entreprise','R303/R304 · Services réseaux avancés & annuaires unifiés','R303 · Docker & Kubernetes'],
+nextLabel: 'et ensuite',
+next: 'Cette expérience m’a conforté dans mon orientation : je veux continuer à développer mes compétences en réseau, en administration réseau/système et en cybersécurité.',
+contactTitle: 'Une question sur mon alternance ?', ctaContact: 'Me contacter'
+},
+en: {
+title: 'Apprenticeship · Réseau APA · Wassim Mzoughi',
+nav: { game: 'games', alternance: 'apprenticeship', projects: 'projects', skills: 'skills', experience: 'experience' },
+back: '← back to portfolio',
+h1: 'Apprentice IT technician at Réseau APA.',
+dept: 'IT department', period: 'Since September 2025 · 2nd year',
+intro: 'I joined Réseau APA’s IT department in my second year of BUT. My first apprenticeship year was dedicated to migrating the whole organisation’s phone system, my end-of-year project. Now in BUT3, I’m working on migrating the Wi-Fi access points.',
+stats: [['600+','phone lines documented'],['250+','call-flow diagrams produced'],['June 2026','phone migration completed'],['1','PowerShell automation script']],
+h: { now: 'right now', company: 'the company', missions: '2025-2026 missions', growth: 'what I learned', school: 'link with my degree' },
+company1: 'Réseau APA is a major French non-profit in care and support services. Founded in Mulhouse in 1947 to help elderly people and struggling families after the war, it now has more than 5,400 employees and supports around 45,000 people every year.',
+company2: 'The IT department keeps the information system stable, secure and up to date: user support, system administration, telephony, networks and automation.',
+services: ['Home care','Home nursing','Care homes','Childcare & parenting','Telecare','Social support'],
+m0: {
+title: 'Wi-Fi access point migration',
+tag: 'BUT3 · 2026-2027 · current mission',
+p1: 'This year my mission is migrating the network’s access points (APs). More details soon.'
+},
+m1: {
+title: 'Phone system migration (2025-2026 end-of-year project)',
+tag: 'Cisco + Imagicle → AVM’UP · multi-site · completed',
+p1: 'The old phone infrastructure ran on Cisco with Imagicle, hosted by an outside provider. Réseau APA moved to a new solution from AVM’UP, with a deadline of 30 June 2026, before the old system was shut down.',
+p2: 'Every line worked differently: opening hours, greeting messages, hunt groups, no-answer forwarding, site-specific rules. One misunderstanding meant lost or misrouted calls.',
+qLabel: 'key question',
+q: 'How do you prepare a multi-site phone system migration efficiently while keeping service running for users?',
+p3: 'I produced more than 250 call-flow diagrams covering more than 600 lines (03, 04 and 06 numbers) across sites, departments and user groups. Each diagram shows the main number, the pre-answer message, opening hours, the first hunt group and the fallback group when nobody answers.',
+steps: ['Identify the site or department','Collect the lines','Map the call scenarios','Check consistency','Hand over to the provider'],
+checks: [['Numbers','Direct lines and groups'],['Hours','Opening and closing'],['Forwarding','No-answer and scenarios']],
+resultLabel: 'result',
+result: 'A complex configuration turned into clear documents the external provider could act on. The migration was completed in 2026.'
+},
+m2: {
+title: 'Automating password expiry reminders',
+tag: 'PowerShell · Active Directory · CSV · side mission',
+p1: 'When a password expires, users can get locked out and have to call support urgently. I wrote a PowerShell script that queries Active Directory for each user’s last password change and warns them at the right time.',
+p2: 'Reminders get more frequent as expiry approaches:',
+schedule: [['month 14','monthly reminder'],['month 17','weekly reminder'],['last week','daily reminder']],
+p3: 'The script runs every day. A CSV history file logs each reminder sent, so a user who should get one email a month doesn’t get one every day.',
+constraintLabel: 'security constraint',
+constraint: 'Active Directory servers are not allowed to send email over SMTP (port 587 is blocked). So the script writes CSV files that another server, authorised to send mail, picks up.',
+status: 'Any deployment went through my supervisor’s sign-off first, since automation directly affects users.'
+},
+m3: {
+title: 'Day-to-day system administration',
+tag: 'support · Active Directory · workstations',
+daily: ['Active Directory accounts','Groups & permissions','Printers','Workstation setup','TSE sessions','GLPI tickets'],
+p1: 'These tasks taught me that every technical action directly affects users: one wrong permission or group can block a whole department.'
+},
+growth: [
+['Technical skills',['Enterprise telephony','System administration','PowerShell & CSV']],
+['Working method',['Rigorous documentation','Checking information','Handling large volumes']],
+['People skills',['Communication','Discipline','Critical thinking']]
+],
+schoolText: 'My missions tie directly to my BUT courses: enterprise telephony basics helped me understand lines and hunt groups, and the system administration and directory courses show up in my Active Directory and scripting work.',
+modules: ['R202 · System administration & virtualisation','R203 · Network services basics','R204 · Intro to enterprise telephony','R303/R304 · Advanced network services & directories','R303 · Docker & Kubernetes'],
+nextLabel: 'what’s next',
+next: 'This experience confirmed my direction: I want to keep growing in networking, network/system administration and cybersecurity.',
+contactTitle: 'Questions about my apprenticeship?', ctaContact: 'Get in touch'
+}
+};
+
+const chips = list => list.map(x => `<span>${esc(x)}</span>`).join('');
+const statHtml = list => list.map(([v, l]) => `<div class="stat"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
+
+initI18n(I18N, t => {
+document.getElementById('stats').innerHTML = statHtml(t.stats);
+document.getElementById('schedule').innerHTML = statHtml(t.m2.schedule);
+document.getElementById('services').innerHTML = chips(t.services);
+document.getElementById('daily').innerHTML = chips(t.m3.daily);
+document.getElementById('modules').innerHTML = chips(t.modules);
+document.getElementById('steps').innerHTML = t.m1.steps.map(s => `<li>${esc(s)}</li>`).join('');
+document.getElementById('checks').innerHTML = t.m1.checks.map(([h, d]) => `<div class="box"><h4>${esc(h)}</h4><span style="color:var(--muted)">${esc(d)}</span></div>`).join('');
+document.getElementById('growth-list').innerHTML = t.growth.map(([h, l]) => `<div class="box"><h4>${esc(h)}</h4><ul>${l.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join('');
+});
+</script>
+</body>
+</html>
